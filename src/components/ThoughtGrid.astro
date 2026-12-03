@@ -1,0 +1,51 @@
+---
+// The grid of thoughts: square tiles, each a link, with the one-line summary under it.
+import ThoughtVisual from './ThoughtVisual.astro';
+import type { Thought } from '../lib/thoughts';
+import { url } from '../lib/url';
+
+interface Props {
+  thoughts: Thought[];
+}
+const { thoughts } = Astro.props;
+const fmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'short', timeZone: 'UTC' });
+---
+
+<ul class="grid">
+  {
+    thoughts.map((t) => (
+      <li>
+        <a class="tile-link" href={url(`/thoughts/${t.id}/`)} aria-label={t.data.title}>
+          <ThoughtVisual thought={t} />
+        </a>
+        <p class="summary">{t.data.summary}</p>
+        <p class="meta">
+          <time datetime={t.data.date.toISOString()}>{fmt.format(t.data.date)}</time>
+          {t.data.draft && <span class="draft">· draft</span>}
+        </p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(28px, 4vw, 40px) clamp(18px, 3vw, 28px);
+  }
+  .tile-link { display: block; text-decoration: none; font-weight: var(--w-light); transition: opacity 0.15s ease; }
+  .tile-link:hover { opacity: 0.86; }
+  .summary { margin: 12px 0 0; font-size: 15px; line-height: 1.45; color: var(--fg); }
+  .meta { margin: 3px 0 0; font-size: 14px; color: var(--muted); }
+  .draft { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  @media (max-width: 720px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
+  }
+  @media (max-width: 440px) {
+    .grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  }
+</style>

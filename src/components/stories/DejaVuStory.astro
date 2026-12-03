@@ -1,0 +1,110 @@
+---
+// The déjà vu walkthrough graphic. Layers appear as the steps advance (data-active on the
+// enclosing .wt): one scene, its twin, the matched layout, the tour and its turn, the
+// questions, and the three ways the task was run. An illustration, not data.
+import { Image } from 'astro:assets';
+import library from '../../assets/projects/deja-vu-vr-memory/view-library.jpg';
+import airplane from '../../assets/projects/deja-vu-vr-memory/view-airplane.jpg';
+import beach from '../../assets/projects/deja-vu-vr-memory/view-beach.jpg';
+import street from '../../assets/projects/deja-vu-vr-memory/view-street.jpg';
+---
+
+<div class="story-dv">
+  <div class="panes">
+    <div class="pane pane-a"><Image src={library} alt="" widths={[480, 900]} sizes="(min-width: 860px) 40vw, 100vw" /><span class="tag">library</span></div>
+    <div class="pane pane-b"><Image src={airplane} alt="" widths={[480, 900]} sizes="(min-width: 860px) 40vw, 100vw" /><span class="tag">airplane</span></div>
+    <div class="pane pane-c"><Image src={beach} alt="" widths={[480, 900]} sizes="(min-width: 860px) 40vw, 100vw" /><span class="tag">beach</span></div>
+    <div class="pane pane-d"><Image src={street} alt="" widths={[480, 900]} sizes="(min-width: 860px) 40vw, 100vw" /><span class="tag">road</span></div>
+  </div>
+  <span class="badge">360°</span>
+  <!-- Layout boxes: the same three positions drawn over both scenes. -->
+  <svg class="layout" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
+    {[0, 100].map((ox) => (
+      <g transform={`translate(${ox} 0)`}>
+        <rect x="4" y="44" width="26" height="52" />
+        <rect x="70" y="44" width="26" height="52" />
+        <rect x="39" y="38" width="22" height="22" />
+      </g>
+    ))}
+    <line x1="30" y1="70" x2="104" y2="70" class="link" />
+    <line x1="96" y1="70" x2="170" y2="70" class="link" />
+    <line x1="61" y1="49" x2="139" y2="49" class="link" />
+  </svg>
+  <!-- The tour: a path up each aisle that stops just before the turn. -->
+  <svg class="path" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
+    {[0, 100].map((ox) => (
+      <g transform={`translate(${ox} 0)`}>
+        <path d="M50 98 L50 56" class="route" />
+        <circle cx="50" cy="56" r="2.6" class="stop" />
+        <path d="M44 52 L38 52 M38 52 L41 49 M38 52 L41 55" class="arrow" />
+        <path d="M56 52 L62 52 M62 52 L59 49 M62 52 L59 55" class="arrow" />
+        <text x="50" y="46" class="q">?</text>
+      </g>
+    ))}
+  </svg>
+  <!-- The questions asked after each test tour. -->
+  <div class="card">
+    <p class="card-title">After the tour</p>
+    <ul>
+      <li><span>Déjà vu?</span><span class="opt"><b>yes</b> · no</span></li>
+      <li><span>Which way next?</span><span class="opt">← · <b>→</b></span></li>
+      <li><span>How familiar?</span><span class="opt dots" aria-hidden="true">●●●○○</span></li>
+      <li><span>Which scene was it?</span><span class="opt">…</span></li>
+    </ul>
+  </div>
+  <!-- The three ways the task was run. -->
+  <div class="modes">
+    <div><svg viewBox="0 0 40 30" aria-hidden="true"><rect x="6" y="4" width="28" height="18" rx="2" /><path d="M2 25 h36" /></svg><span>remote · video</span></div>
+    <div><svg viewBox="0 0 40 30" aria-hidden="true"><rect x="8" y="3" width="24" height="16" rx="2" /><path d="M20 19 v6 M13 26 h14" /></svg><span>in the lab · video</span></div>
+    <div><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M5 10 h30 a3 3 0 0 1 3 3 v9 a3 3 0 0 1 -3 3 h-9 l-6 -5 l-6 5 h-9 a3 3 0 0 1 -3 -3 v-9 a3 3 0 0 1 3 -3 z" /></svg><span>VR headset</span></div>
+  </div>
+</div>
+
+<style is:global>
+  .story-dv { position: absolute; inset: 0; overflow: hidden; --t: 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .story-dv .panes { position: absolute; inset: 0; }
+  .story-dv .pane { position: absolute; top: 0; height: 100%; overflow: hidden; transition: left var(--t), width var(--t), opacity var(--t), filter var(--t); }
+  .story-dv .pane img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .story-dv .tag { position: absolute; left: 10px; top: 10px; padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, 0.55); color: #fff; font-family: var(--font-ui); font-size: 12px; opacity: 0; transition: opacity var(--t); }
+  .story-dv .pane-a { left: 0; width: 100%; }
+  .story-dv .pane-b { left: 100%; width: 50%; }
+  .story-dv .pane-c, .story-dv .pane-d { top: 100%; height: 50%; width: 50%; opacity: 0; }
+  .story-dv .pane-c { left: 0; } .story-dv .pane-d { left: 50%; }
+  .story-dv .badge { position: absolute; right: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.55); color: #fff; font-family: var(--font-ui); font-size: 13px; transition: opacity var(--t); }
+  .story-dv .layout, .story-dv .path { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity var(--t); }
+  .story-dv .layout rect { fill: rgba(255, 255, 255, 0.12); stroke: #fff; stroke-width: 0.8; vector-effect: non-scaling-stroke; stroke-dasharray: 4 3; }
+  .story-dv .layout .link { stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.8; }
+  .story-dv .path .route { fill: none; stroke: #fff; stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-dasharray: 60; stroke-dashoffset: 60; transition: stroke-dashoffset 1.2s ease 0.2s; }
+  .story-dv .path .stop { fill: #fff; }
+  .story-dv .path .arrow { fill: none; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .story-dv .path .q { fill: #fff; font: 700 9px var(--font-ui); text-anchor: middle; }
+  .story-dv .card { position: absolute; left: 50%; top: 50%; width: min(300px, 82%); transform: translate(-50%, -40%); opacity: 0; padding: 16px 18px; border-radius: 6px; background: var(--bg); color: var(--fg); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35); transition: opacity var(--t), transform var(--t); }
+  .story-dv .card-title { margin: 0 0 8px; font-family: var(--font-ui); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .story-dv .card ul { list-style: none; margin: 0; padding: 0; }
+  .story-dv .card li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--rule); font-size: 15px; }
+  .story-dv .card .opt { color: var(--muted); font-family: var(--font-ui); font-size: 14px; }
+  .story-dv .card .opt b { color: var(--fg); font-weight: var(--w-bold); }
+  .story-dv .modes { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; gap: 8px; padding: 14px 10px; background: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0)); color: #fff; transform: translateY(100%); transition: transform var(--t); font-family: var(--font-ui); font-size: 12px; text-align: center; }
+  .story-dv .modes div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .story-dv .modes svg { width: 48px; height: 36px; fill: none; stroke: #fff; stroke-width: 1.5; }
+
+  /* Step 1: the twin slides in beside the first scene. */
+  .wt[data-active='1'] .story-dv .pane-a, .wt[data-active='2'] .story-dv .pane-a, .wt[data-active='3'] .story-dv .pane-a, .wt[data-active='4'] .story-dv .pane-a, .wt[data-active='5'] .story-dv .pane-a { width: 50%; }
+  .wt[data-active='1'] .story-dv .pane-b, .wt[data-active='2'] .story-dv .pane-b, .wt[data-active='3'] .story-dv .pane-b, .wt[data-active='4'] .story-dv .pane-b, .wt[data-active='5'] .story-dv .pane-b { left: 50%; }
+  .wt[data-active='1'] .story-dv .tag, .wt[data-active='2'] .story-dv .tag { opacity: 1; }
+  .wt:not([data-active='0']) .story-dv .badge { opacity: 0; }
+  /* Step 2: the matched layout, drawn over both; a second pair appears below. */
+  .wt[data-active='2'] .story-dv .layout { opacity: 1; }
+  .wt[data-active='2'] .story-dv .pane-a, .wt[data-active='2'] .story-dv .pane-b { height: 50%; }
+  .wt[data-active='2'] .story-dv .pane-c, .wt[data-active='2'] .story-dv .pane-d { top: 50%; opacity: 1; }
+  .wt[data-active='2'] .story-dv .layout { height: 50%; }
+  /* Step 3: the tour runs up the aisle and stops before the turn. */
+  .wt[data-active='3'] .story-dv .path { opacity: 1; }
+  .wt[data-active='3'] .story-dv .path .route { stroke-dashoffset: 0; }
+  /* Step 4: the questions. */
+  .wt[data-active='4'] .story-dv .pane { filter: brightness(0.5); }
+  .wt[data-active='4'] .story-dv .card { opacity: 1; transform: translate(-50%, -50%); }
+  /* Step 5: the three settings. */
+  .wt[data-active='5'] .story-dv .modes { transform: none; }
+  @media (prefers-reduced-motion: reduce) { .story-dv, .story-dv * { transition: none !important; } }
+</style>

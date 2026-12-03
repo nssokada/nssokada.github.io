@@ -1,0 +1,120 @@
+---
+// The LLM agents walkthrough graphic: the foraging task built up layer by layer. The
+// reward and attack curves are the task's real parameters; the avatars are an illustration.
+import data from '../../data/llm-agents-figure.json';
+const { locations, reward, attack } = data.task;
+const W = 400, H = 300, x0 = 36, x1 = 376, base = 236;
+const x = (loc: number) => x0 + ((loc - 1) / 8) * (x1 - x0);
+const barH = (r: number) => (r / 81) * 120;
+const curve = (ps: number[]) => ps.map((p, i) => `${i ? 'L' : 'M'}${x(locations[i])} ${base - p * 120}`).join(' ');
+---
+
+<div class="story-llm">
+  <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+    <!-- Locations -->
+    <g class="tiles">
+      {locations.map((l) => (
+        <g transform={`translate(${x(l)} 0)`}>
+          <rect x="-15" y={base + 6} width="30" height="22" rx="3" />
+          <text y={base + 21}>{l}</text>
+        </g>
+      ))}
+      <text class="axis" x={(x0 + x1) / 2} y={base + 46}>foraging location</text>
+    </g>
+    <!-- Step 0: reward grows with the location -->
+    <g class="reward">
+      {locations.map((l, i) => (
+        <rect x={x(l) - 11} y={base - barH(reward[i])} width="22" height={barH(reward[i])} rx="2" style={`transition-delay: ${i * 40}ms`} />
+      ))}
+      <text class="note" x={x(9) - 2} y={base - barH(81) - 8}>$81</text>
+      <text class="note" x={x(1)} y={base - 10}>$1</text>
+    </g>
+    <!-- Step 1: so does the danger -->
+    <g class="danger">
+      <path class="low" d={curve(attack.low)} />
+      <path class="high" d={curve(attack.high)} />
+      <text class="note low" x={x(9) + 4} y={base - attack.low[8] * 120 + 4}>low-threat</text>
+      <text class="note high" x={x(8) - 36} y={base - attack.high[7] * 120 - 8}>high-threat predator</text>
+      <text class="note" x={x0 - 4} y={base - 120} text-anchor="end">100%</text>
+      <text class="note" x={x0 - 4} y={base + 3} text-anchor="end">0% attack</text>
+      <path class="loss" d={`M${x(1)} ${base + 2} l0 0`} />
+    </g>
+    <!-- Step 2: two players, a midpoint -->
+    <g class="dyad">
+      <g class="player cautious" style={`transform: translate(${x(4)}px, 0)`}>
+        <circle cy="70" r="12" /><text y="74">C</text>
+        <path class="drop" d={`M0 84 L0 ${base - 2}`} />
+      </g>
+      <g class="player bold" style={`transform: translate(${x(7)}px, 0)`}>
+        <circle cy="70" r="12" /><text y="74">B</text>
+        <path class="drop" d={`M0 84 L0 ${base - 2}`} />
+      </g>
+      <g class="joint" style={`transform: translate(${x(5.5)}px, 0)`}>
+        <path d="M-7 100 L7 100 L0 110 Z" />
+        <text y="94">the pair forages here</text>
+      </g>
+      <path class="pull" d={`M${x(4) + 14} 70 L${x(5.5) - 10} 70`} />
+      <path class="pull" d={`M${x(7) - 14} 70 L${x(5.5) + 10} 70`} />
+    </g>
+    <!-- Step 3: responsibility -->
+    <g class="blame">
+      <rect class="track" x="60" y="40" width="280" height="10" rx="5" />
+      <rect class="fill" x="60" y="40" width="210" height="10" rx="5" />
+      <circle class="knob" cx="270" cy="45" r="9" />
+      <text x="60" y="28" class="note">credit or blame to me</text>
+      <text x="340" y="28" class="note" text-anchor="end">to my partner</text>
+      <text x="270" y="70" class="note" text-anchor="middle">75% mine</text>
+    </g>
+    <!-- Step 4: personas -->
+    <g class="personas">
+      {[['averse', 3.1], ['neutral', 4.5], ['risky', 7.2]].map(([name, loc]) => (
+        <g style={`transform: translate(${x(Number(loc))}px, 0)`}>
+          <ellipse cy="150" rx="26" ry="14" />
+          <text y="154">{name}</text>
+        </g>
+      ))}
+      <text class="note" x={(x0 + x1) / 2} y="118" text-anchor="middle">one sentence about risk in the prompt</text>
+    </g>
+    <text class="note" x="394" y="294" text-anchor="end">illustration</text>
+  </svg>
+</div>
+
+<style is:global>
+  .story-llm { position: absolute; inset: 0; background: var(--surface); --t: 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .story-llm svg { width: 100%; height: 100%; font-family: var(--font-ui); }
+  .story-llm text { font-size: 11px; fill: var(--fg); text-anchor: middle; }
+  .story-llm .note { fill: var(--muted); font-size: 10px; }
+  .story-llm .axis { fill: var(--muted); font-size: 11px; }
+  .story-llm .tiles rect { fill: var(--bg); stroke: var(--rule); }
+  .story-llm .reward rect { fill: var(--c2); opacity: 0.85; transform-box: fill-box; transform-origin: bottom; transition: transform var(--t); }
+  .story-llm .reward .note, .story-llm .danger, .story-llm .dyad, .story-llm .blame, .story-llm .personas { opacity: 0; transition: opacity var(--t); }
+  .story-llm .reward .note { transition-delay: 0.4s; }
+  .story-llm .danger path { fill: none; stroke-width: 2.5; stroke-dasharray: 500; stroke-dashoffset: 500; transition: stroke-dashoffset 1.4s ease; }
+  .story-llm .danger .low { stroke: var(--c1); }
+  .story-llm .danger .high { stroke: var(--fg); }
+  .story-llm .danger text.low { fill: var(--c1); } .story-llm .danger text.high { fill: var(--fg); }
+  .story-llm .player circle { fill: var(--bg); stroke-width: 2; }
+  .story-llm .player.cautious circle { stroke: var(--c2); } .story-llm .player.bold circle { stroke: var(--fg); }
+  .story-llm .player text { font-weight: 700; }
+  .story-llm .player .drop { stroke: var(--muted); stroke-dasharray: 3 3; }
+  .story-llm .player { transition: transform var(--t); }
+  .story-llm .joint path { fill: var(--fg); }
+  .story-llm .joint text { font-size: 10px; fill: var(--muted); }
+  .story-llm .pull { stroke: var(--muted); stroke-width: 1.5; marker-end: none; }
+  .story-llm .blame .track { fill: var(--rule); }
+  .story-llm .blame .fill { fill: var(--c1); }
+  .story-llm .blame .knob { fill: var(--bg); stroke: var(--fg); stroke-width: 2; }
+  .story-llm .personas ellipse { fill: var(--c1); opacity: 0.3; }
+  .story-llm .personas text { font-size: 11px; }
+
+  .wt[data-active='0'] .story-llm .reward .note { opacity: 1; }
+  .wt:not([data-active='0']) .story-llm .reward rect { opacity: 0.35; }
+  .wt[data-active='1'] .story-llm .danger, .wt[data-active='2'] .story-llm .danger { opacity: 1; }
+  .wt[data-active='1'] .story-llm .danger path, .wt[data-active='2'] .story-llm .danger path { stroke-dashoffset: 0; }
+  .wt[data-active='2'] .story-llm .dyad { opacity: 1; }
+  .wt[data-active='2'] .story-llm .player.cautious { transform: translate(calc(var(--xc, 0) * 1px), 0); }
+  .wt[data-active='3'] .story-llm .blame { opacity: 1; }
+  .wt[data-active='3'] .story-llm .reward, .wt[data-active='4'] .story-llm .reward { opacity: 0.2; }
+  .wt[data-active='4'] .story-llm .personas { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .story-llm * { transition: none !important; } }
+</style>

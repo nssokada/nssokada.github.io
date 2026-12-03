@@ -11,7 +11,7 @@ export const audiences = {
   home: { projects: 'newest' },
   research: { projects: 'newest' },
   neuroscience: {
-    projects: ['anxiety-decision-making', 'deja-vu-vr-memory', 'emlt', 'llm-agents-compromise'],
+    projects: ['anxiety-decision-making', 'deja-vu-vr-memory', 'emlt'],
     emphasis: 'neuroscience',
   },
   // Memory and language work. Linked from "cognition" in the homepage introduction.

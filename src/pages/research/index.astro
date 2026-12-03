@@ -1,11 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Label from '../../components/Label.astro';
-import ProjectGrid from '../../components/ProjectGrid.astro';
-import PublicationList from '../../components/PublicationList.astro';
+import ProjectSquares from '../../components/ProjectSquares.astro';
 import ResearchTabs from '../../components/ResearchTabs.astro';
+import PublicationsPointer from '../../components/PublicationsPointer.astro';
 import { projectsFor } from '../../lib/projects';
-import { publications } from '../../data/publications';
 
 const projects = await projectsFor('research');
 ---
@@ -21,15 +19,10 @@ const projects = await projectsFor('research');
       how that behavior compares with ours.
     </p>
     <ResearchTabs />
+    <PublicationsPointer />
   </section>
 
   <section class="wrap section">
-    <Label>projects</Label>
-    <ProjectGrid projects={projects} audience="research" />
-  </section>
-
-  <section class="wrap section" id="publications">
-    <Label>publications</Label>
-    <PublicationList items={publications} />
+    <ProjectSquares projects={projects} audience="research" />
   </section>
 </Base>

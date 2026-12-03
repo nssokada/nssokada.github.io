@@ -5,6 +5,7 @@ import '@fontsource-variable/newsreader/wght.css';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import StyleSwitcher from '../components/StyleSwitcher.astro';
 import { site } from '../data/site';
 import { url } from '../lib/url';
 
@@ -40,17 +41,21 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:card" content="summary" />
     <meta name="theme-color" content="#ffffff" />
     <!-- Light by default. Dark only when the visitor has chosen it; set before first paint. -->
-    <script is:inline define:vars={{ DEFAULT_FONT: site.font, DEFAULT_HERO: site.hero, DEFAULT_PALETTE: site.palette }}>
+    <script is:inline define:vars={{ DEFAULT_FONT: site.font, DEFAULT_PALETTE: site.palette, DEFAULT_BACKDROP: site.backdrop, DEFAULT_INTRO: site.intro, DEFAULT_PORTRAIT: site.portrait, DEFAULT_PLACE: site.portraitPlace, DEFAULT_TILES: site.tiles }}>
       (function () {
         var stored = null;
         try { stored = localStorage.getItem('theme'); } catch (e) {}
         var dark = stored === 'dark';
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        // Typeface, homepage layout and palette, from src/data/site.ts.
+        // Typeface, palette and backdrop, from src/data/site.ts.
         var root = document.documentElement;
         root.dataset.font = DEFAULT_FONT;
-        root.dataset.hero = DEFAULT_HERO;
         root.dataset.palette = DEFAULT_PALETTE;
+        root.dataset.backdrop = DEFAULT_BACKDROP;
+        root.dataset.intro = DEFAULT_INTRO;
+        root.dataset.portrait = DEFAULT_PORTRAIT;
+        root.dataset.place = DEFAULT_PLACE;
+        root.dataset.tiles = DEFAULT_TILES;
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', dark ? '#000000' : '#ffffff');
       })();
@@ -73,5 +78,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <slot />
     </main>
     <Footer />
+    <StyleSwitcher />
   </body>
 </html>

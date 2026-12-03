@@ -14,8 +14,6 @@
      project thumbnails) is mixed from these two, so a palette is two values. */
   --c1: #ff8a3d;
   --c2: #5480ff;
-  --wash-1: color-mix(in srgb, var(--c1) 15%, transparent);
-  --wash-2: color-mix(in srgb, var(--c2) 12%, transparent);
 
   /* Two typefaces, three roles.
      text    = running prose (intro, stories, updates)
@@ -38,6 +36,9 @@
   --w-light: var(--w-text);
   --w-bold: 700;
 
+  --dot: #d6d6d6;
+  --dot-light: #e4e4e4;
+  --wash: 14%;
   --page: 920px;
   --read: 640px;
   --gutter: clamp(20px, 5vw, 48px);
@@ -51,6 +52,9 @@
   --muted: #9a9a9a;
   --rule: #222222;
   --surface: #0e0e0e;
+  --dot: #262626;
+  --dot-light: #1c1c1c;
+  --wash: 8%;
 }
 
 /* Palettes (set by <html data-palette="…">; "ember" is the default pair above). */
@@ -65,8 +69,6 @@
 :root[data-theme="dark"][data-palette] {
   --c1: #ffffff;
   --c2: #8a8a8a;
-  --wash-1: color-mix(in srgb, var(--c1) 7%, transparent);
-  --wash-2: color-mix(in srgb, var(--c2) 9%, transparent);
 }
 
 /* ───────────────────────── Typefaces ─────────────────────────
@@ -170,7 +172,7 @@ a.plain:hover { color: var(--fg); text-decoration: underline; text-decoration-th
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
-.read { max-width: var(--read); }
+.read { max-width: var(--read); margin-inline: auto; }
 .section { padding-block: clamp(28px, 4.5vw, 44px); }
 /* Hairlines give the page its structure: one under the menu, one above each section and
    one above the footer. Each is as wide as the text column (the element minus its gutters). */
@@ -214,34 +216,53 @@ a.plain:hover { color: var(--fg); text-decoration: underline; text-decoration-th
 .tabs a[aria-current="page"] { background: var(--fg); color: var(--bg); }
 .linkrow, .tabs { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
 .tabs { margin-top: 20px; }
+.page-head .tabs { justify-content: center; }
 
 /* Heading block for landing pages */
-.page-head { padding-block: clamp(36px, 6vw, 64px) clamp(8px, 2vw, 16px); }
-.page-head h1 { font-size: clamp(26px, 3.6vw, 34px); letter-spacing: -0.02em; max-width: 22em; margin-bottom: 14px; }
-.page-head .lede { max-width: 36em; margin-bottom: 0; }
+/* Page heads are centered: title, lede and tabs sit in the middle of the page. */
+.page-head { padding-block: clamp(36px, 6vw, 64px) clamp(8px, 2vw, 16px); text-align: center; }
+.page-head h1 { font-size: clamp(26px, 3.6vw, 34px); letter-spacing: -0.02em; max-width: 22em; margin-inline: auto; margin-bottom: 14px; }
+.page-head .lede { max-width: 36em; margin-inline: auto; margin-bottom: 0; }
 .lede { font-size: 18px; }
 
 .crumbs { font-size: 15px; color: var(--muted); margin-bottom: 18px; }
 .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0; padding: 0; }
 
-/* One faint, localized gradient wash behind the homepage introduction. */
-.wash { position: relative; isolation: isolate; }
-.wash::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -60px -8vw auto 30%;
-  height: 380px;
-  background:
-    radial-gradient(42% 60% at 62% 34%, var(--wash-1), transparent 70%),
-    radial-gradient(38% 56% at 88% 64%, var(--wash-2), transparent 72%);
-  filter: blur(28px);
-  pointer-events: none;
+/* The backdrop behind the homepage introduction (switched by `backdrop` in
+   src/data/site.ts). Decoration only: no content sits in it and it never moves the layout. */
+.dotted { position: relative; isolation: isolate; }
+.dotted::before { content: ""; position: absolute; z-index: -1; inset: -24px 0 0; pointer-events: none; display: none; }
+/* Dots: strongest in the middle, fading out toward the edges. */
+:root[data-backdrop^="dots"] .dotted::before {
+  display: block;
+  background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(60% 70% at 50% 42%, #000 20%, transparent 100%);
+  mask-image: radial-gradient(60% 70% at 50% 42%, #000 20%, transparent 100%);
 }
+/* Lighter and sparser. */
+:root[data-backdrop="dots-light"] .dotted::before { --dot: var(--dot-light); background-size: 28px 28px; }
+/* The reverse: clear in the middle, the dots gather toward the edges. */
+:root[data-backdrop="dots-ring"] .dotted::before {
+  -webkit-mask-image: radial-gradient(56% 66% at 50% 44%, transparent 34%, #000 100%);
+  mask-image: radial-gradient(56% 66% at 50% 44%, transparent 34%, #000 100%);
+}
+/* The soft two-color wash. */
+:root[data-backdrop="gradient"] .dotted::before {
+  display: block;
+  inset: -60px 6% auto 6%;
+  height: 420px;
+  background:
+    radial-gradient(42% 60% at 38% 34%, color-mix(in srgb, var(--c1) var(--wash), transparent), transparent 70%),
+    radial-gradient(38% 56% at 66% 60%, color-mix(in srgb, var(--c2) var(--wash), transparent), transparent 72%);
+  filter: blur(28px);
+}
+:root[data-intro="left"][data-backdrop="gradient"] .dotted::before { inset: -60px -8vw auto 30%; }
 .wash-clip { overflow-x: clip; }
 
 /* Compact lists: a line of text, an optional right-aligned note. */
-.rows { list-style: none; margin: 0; padding: 0; }
+.rows { list-style: none; margin: 0 auto; padding: 0; max-width: 760px; }
 .rows > li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -254,7 +275,7 @@ a.plain:hover { color: var(--fg); text-decoration: underline; text-decoration-th
 .rows .meta, .status { font-size: 15px; color: var(--muted); white-space: nowrap; }
 
 /* Long-form prose (project stories, writing) */
-.prose { max-width: var(--read); }
+.prose { max-width: var(--read); margin-inline: auto; }
 .prose > * + * { margin-top: 1em; }
 .prose h2 { font-size: 24px; margin-top: 2.2em; letter-spacing: -0.015em; }
 .prose h3 { font-size: 19px; margin-top: 1.7em; }
@@ -290,5 +311,5 @@ a.plain:hover { color: var(--fg); text-decoration: underline; text-decoration-th
 }
 
 @media print {
-  .site-header, .wash::before { display: none !important; }
+  .site-header, .dotted::before { display: none !important; }
 }

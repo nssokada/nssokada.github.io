@@ -1,0 +1,91 @@
+---
+// A square: black, with a drawing in thin white lines and a small spaced caption along
+// the bottom. Thoughts and projects both use it. The drawing is an inline SVG string
+// (viewBox="0 0 400 400", no width or height, fill="none", stroke="currentColor",
+// stroke-width 1.5 to 2). An `image` (an exported drawing or a photo, which carries its
+// own caption) fills the whole square instead, with nothing laid over it. With neither,
+// the tile carries the caption alone.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  caption: string;
+  svg?: string;
+  image?: ImageMetadata;
+  imageAlt?: string;
+  size?: 'card' | 'page' | 'mini';
+}
+const { caption, svg, image, imageAlt = '', size = 'card' } = Astro.props;
+const mini = size === 'mini';
+---
+
+<div class:list={['tile', size]}>
+  {
+    image ? (
+      <Image class="image" src={image} alt={imageAlt} widths={[400, 800, 1200]} sizes={size === 'page' ? '(min-width: 640px) 560px, 100vw' : '(min-width: 760px) 300px, 50vw'} />
+    ) : (
+      svg && <div class="drawing" aria-hidden="true" set:html={svg} />
+    )
+  }
+  {!image && !mini && <span class="caption">{caption}</span>}
+</div>
+
+<style>
+  /* Ink on paper: the tile takes the page's colors, so it is white with black lines in
+     the light theme and black with white lines in the dark one (`tiles: 'theme'` in
+     src/data/site.ts). `tiles: 'black'` keeps it black in both. Colour never enters a tile. */
+  .tile {
+    position: relative;
+    aspect-ratio: 1;
+    width: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    --cap: color-mix(in srgb, var(--fg) 85%, transparent);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding: 9% 9% 7%;
+    container-type: inline-size;
+    transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+  }
+  :global([data-tiles='black']) .tile { background: #000; color: #fff; --cap: rgb(255 255 255 / 0.85); }
+  /* Hover (or keyboard focus on the link around it): the tile lifts, with a soft layered
+     shadow and a faint sheen across its top, and the drawing comes forward a touch. */
+  .tile::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--fg) 7%, transparent), transparent 55%);
+    transition: opacity 0.28s ease;
+  }
+  :global([data-tiles='black']) .tile::after { background: linear-gradient(160deg, rgb(255 255 255 / 0.1), transparent 55%); }
+  :global(a:hover) > .tile, :global(a:focus-visible) > .tile {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--fg) 28%, var(--rule));
+    box-shadow: 0 18px 40px -12px color-mix(in srgb, var(--fg) 28%, transparent), 0 3px 8px color-mix(in srgb, var(--fg) 8%, transparent);
+  }
+  :global(a:hover) > .tile::after, :global(a:focus-visible) > .tile::after { opacity: 1; }
+  :global(a:hover) > .tile .drawing, :global(a:focus-visible) > .tile .drawing { transform: scale(1.035); }
+  .drawing { transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  @media (prefers-reduced-motion: reduce) { .tile, .tile::after, .drawing { transition: none; } :global(a:hover) > .tile { transform: none; } }
+  .tile:has(.image) { padding: 0; }
+  .drawing { min-height: 0; display: grid; place-items: center; }
+  .drawing :global(svg) { width: 100%; height: 100%; max-height: 100%; display: block; }
+  .image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .caption {
+    position: relative;
+    justify-self: center;
+    margin-top: 6%;
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: clamp(9px, 3.4cqw, 12px);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1.4;
+    color: var(--cap);
+  }
+  .tile.page .caption { font-size: clamp(10px, 2.4cqw, 13px); }
+  /* mini: the drawing alone, a small mark rather than a picture that carries the page. */
+  .tile.mini { grid-template-rows: minmax(0, 1fr); padding: 11%; }
+</style>

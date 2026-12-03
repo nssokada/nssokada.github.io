@@ -1,16 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Label from '../../components/Label.astro';
-import ProjectGrid from '../../components/ProjectGrid.astro';
-import PublicationList from '../../components/PublicationList.astro';
+import ProjectSquares from '../../components/ProjectSquares.astro';
 import ResearchTabs from '../../components/ResearchTabs.astro';
+import PublicationsPointer from '../../components/PublicationsPointer.astro';
 import { projectsFor } from '../../lib/projects';
-import { publications } from '../../data/publications';
 
 const projects = await projectsFor('cognition');
-const pubs = publications.filter((p) =>
-  ['eye-gaze-familiarity-2024', 'vr-paradigm-2024', 'deja-vu-case-2021'].includes(p.key),
-);
 ---
 
 <Base
@@ -24,15 +19,10 @@ const pubs = publications.filter((p) =>
       to study recall, familiarity, and déjà vu.
     </p>
     <ResearchTabs />
+    <PublicationsPointer />
   </section>
 
   <section class="wrap section">
-    <Label>projects</Label>
-    <ProjectGrid projects={projects} audience="cognition" />
-  </section>
-
-  <section class="wrap section">
-    <Label>publications</Label>
-    <PublicationList items={pubs} />
+    <ProjectSquares projects={projects} audience="cognition" />
   </section>
 </Base>

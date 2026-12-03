@@ -33,15 +33,24 @@ const projects = defineCollection({
     }),
 });
 
-const writing = defineCollection({
-  loader: glob({ base: './src/content/writing', pattern: '**/*.mdx' }),
-  schema: z.object({
-    title: z.string(),
-    summary: z.string(),
-    date: z.coerce.date(),
-    topics: z.array(z.string()).default([]),
-    draft: z.boolean().default(false),
-  }),
+// Thoughts: the visual blog. Each entry is a square drawing with a short title and a
+// few lines of text. The drawing is an SVG at src/assets/thoughts/<id>.svg (strokes in
+// currentColor, so it takes the tile's colours), or an exported image via `image`.
+const thoughts = defineCollection({
+  loader: glob({ base: './src/content/thoughts', pattern: '**/*.mdx' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      summary: z.string(),
+      date: z.coerce.date(),
+      // Which tab it lives under: something being thought about, or something written up.
+      kind: z.enum(['thinking', 'writing']).default('thinking'),
+      topics: z.array(z.string()).default([]),
+      image: image().optional(),
+      imageAlt: z.string().optional(),
+      // Drafts show in `npm run dev` only; they never reach the built site.
+      draft: z.boolean().default(false),
+    }),
 });
 
-export const collections = { projects, writing };
+export const collections = { projects, thoughts };

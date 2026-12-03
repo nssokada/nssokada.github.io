@@ -1,10 +1,13 @@
 ---
+// The homepage: a calm, centered introduction (portrait, name, a few lines, the profile
+// links), then the latest updates, then three selected projects as squares.
 import Base from '../layouts/Base.astro';
 import Label from '../components/Label.astro';
 import LinkRow from '../components/LinkRow.astro';
 import Portrait from '../components/Portrait.astro';
+import DotPortrait from '../components/DotPortrait.astro';
 import DecryptText from '../components/DecryptText.astro';
-import ProjectGrid from '../components/ProjectGrid.astro';
+import ProjectSquares from '../components/ProjectSquares.astro';
 import Todo from '../components/Todo.astro';
 import { projectsFor } from '../lib/projects';
 import UpdateList from '../components/UpdateList.astro';
@@ -13,23 +16,26 @@ import { site } from '../data/site';
 import { url } from '../lib/url';
 import { profileLinks } from '../lib/links';
 
-const projects = await projectsFor('home');
+const projects = (await projectsFor('home')).slice(0, 3);
 const links = profileLinks();
 ---
 
 <Base>
-  <section class="wrap intro wash">
+  <section class="wrap intro dotted">
+    <div class="pic">
+      <div class="pic-dots"><DotPortrait /></div>
+      <div class="pic-plain"><Portrait /></div>
+    </div>
     <p class="name">{site.name}</p>
-    <div class="intro-row">
     <div class="intro-text">
       <h1>
         Hi, I'm <strong>Noah</strong>, a PhD student in neuroscience at Caltech, working with {site.advisor} in the{' '}
         <a href={site.lab.href}>{site.lab.label}</a>.
       </h1>
       <p>
-        <span class="lead">I study{' '}
+        I study{' '}
         <a href={url('/research/neuroscience/')}><DecryptText from="emotion" to="fear · anxiety" reserve="none" /></a> and{' '}
-        <a href={url('/research/cognition/')}><DecryptText from="cognition" to={site.cognitionPhrase} reserve="none" /></a></span>{' '}
+        <a href={url('/research/cognition/')}><DecryptText from="cognition" to={site.cognitionPhrase} reserve="none" /></a>{' '}
         across{' '}
         <a href={url('/research/ai/')}><DecryptText from="intelligent systems" to="humans · agents" /></a>{' '}
         <span class="keep">and build <a href={url('/tools/')}>tools</a></span> that help people think and work better.
@@ -38,11 +44,9 @@ const links = profileLinks();
         I'm broadly interested in how emotion shapes behavior, what this means for psychopathology, AI alignment, and
         the future of neurotechnology.
       </p>
-      <LinkRow links={links} label="Profiles" />
-      {!site.cvFile && <Todo note="CV link: add a public CV PDF (no phone or email) to /public and set cvFile in src/data/site.ts" />}
     </div>
-    <Portrait />
-    </div>
+    <LinkRow links={links} label="Profiles" />
+    {!site.cvFile && <Todo note="CV link: add a public CV PDF (no phone or email) to /public and set cvFile in src/data/site.ts" />}
   </section>
 
   <section class="wrap section">
@@ -50,79 +54,83 @@ const links = profileLinks();
     <UpdateList items={updates.slice(0, 5)} />
   </section>
 
-  <section class="wrap section">
+  <section class="wrap section projects">
     <Label moreHref={url('/research/')} moreLabel="all projects">selected projects</Label>
-    <ProjectGrid projects={projects} audience="home" scrollable />
+    <ProjectSquares projects={projects} audience="home" />
   </section>
-
 </Base>
 
 <style>
-  /* Top of the homepage. Layout is chosen by `hero` in src/data/site.ts:
-     'name'      a large name heads the page, then text beside the portrait
-     'statement' no name; the text is larger and leads on its own */
-  .intro { padding-block: clamp(18px, 2.4vw, 26px) clamp(28px, 5vw, 48px); }
-  .intro-row {
+  /* The introduction: everything centered on one axis, with room to breathe above and
+     below so the updates begin near the bottom of the first screen and the projects
+     sit under it. */
+  .intro {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    --portrait-size: 380px;
+    text-align: center;
+    gap: 22px;
+    padding-block: clamp(40px, 7vh, 84px) clamp(40px, 7vh, 80px);
+    --portrait-size: 168px;
   }
-  .intro-row :global(.portrait) { margin: -24px -60px -24px 0; }
-  /* The text column is a size container so the "I study…" sentence can adapt to its width (below). */
-  .intro-text {
-    flex: 0 1 580px;
-    min-width: 0;
-    container-type: inline-size;
-    font-size: calc(var(--text-size) + 2.5px);
-    line-height: 1.42;
-  }
-  /* The greeting is a sentence, not a title: it follows the prose face. */
-  h1 { font: inherit; letter-spacing: 0; margin-bottom: 1em; }
-  .intro-text :global(.linkrow) { margin-top: 1.5em; font-size: 0.82em; }
-  /* "emotion" and "cognition" widen on hover (no space is held open for them), so the
-     sentence is arranged to keep its line breaks still while they do:
-     - full-width column: the first line has room for either word's longer phrase, and
-       "and build tools" is held together so it cannot hop up onto that line;
-     - narrower column: "I study emotion and cognition" takes a line of its own.
-     On phone-width columns the text simply reflows when a word is tapped. */
-  .keep { white-space: nowrap; }
-  @container (min-width: 400px) and (max-width: 575px) {
-    .lead { display: block; white-space: nowrap; }
-  }
-
   .name {
-    display: none;
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(38px, 5.2vw, 50px);
+    font-size: clamp(34px, 4.6vw, 44px);
     line-height: 1.05;
     letter-spacing: -0.005em;
   }
-  :global([data-hero='name']) .name { display: block; }
-  :global([data-hero='name']) .intro-row { margin-top: clamp(28px, 4.5vw, 52px); }
+  .intro-text {
+    max-width: 36em;
+    font-size: calc(var(--text-size) + 1.5px);
+    line-height: 1.5;
+  }
+  /* The greeting is a sentence, not a title: it follows the prose face. */
+  h1 { font: inherit; letter-spacing: 0; margin: 0 0 0.75em; }
+  .intro-text p { margin: 0 0 0.75em; }
+  .intro-text p:last-child { margin-bottom: 0; }
+  .keep { white-space: nowrap; }
+  .intro :global(.linkrow) { justify-content: center; margin-top: 6px; font-size: 0.9em; }
+  .projects { padding-bottom: clamp(16px, 3vw, 28px); }
 
-  :global([data-hero='statement']) .intro { padding-top: clamp(48px, 8vw, 88px); }
-  :global([data-hero='statement']) .intro-text { font-size: clamp(21px, 2.5vw, 25px); line-height: 1.38; }
-  :global([data-hero='statement']) .intro-row { --portrait-size: 390px; }
-
-  /* Phones: the name is centered with the portrait directly under it, then the
-     introduction, with room to breathe between the three. */
+  /* The portrait: which kind (data-portrait) and where (data-place), from src/data/site.ts. */
+  .pic-dots, .pic-plain { display: none; }
+  :global([data-portrait='dots']) .pic-dots, :global([data-portrait='plain']) .pic-plain { display: block; }
+  :global([data-portrait='none']) .pic { display: none; }
+  /* above: in the column flow (the default stacking). */
+  /* corner: a second column at the right edge of the introduction. The square's top lines
+     up with the name and the text wraps beside it, not under it. */
+  :global([data-place='corner']) .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: clamp(28px, 5vw, 56px);
+    row-gap: 20px;
+    align-items: start;
+    justify-items: start;
+  }
+  :global([data-place='corner']) .pic { grid-column: 2; grid-row: 1 / span 4; justify-self: end; --portrait-size: clamp(200px, 24vw, 276px); }
+  :global([data-place='corner']) .name, :global([data-place='corner']) .intro-text, :global([data-place='corner']) .intro :global(.linkrow) { grid-column: 1; }
+  :global([data-place='corner'][data-intro='center']) .intro { justify-items: center; }
+  :global([data-place='corner'][data-intro='center']) .pic { --portrait-size: clamp(180px, 20vw, 220px); }
+  /* beside: small, on the same line as the name. */
+  :global([data-place='beside']) .intro { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  :global([data-place='beside']) .pic { --portrait-size: 64px; margin-right: 18px; }
+  :global([data-place='beside']) .intro-text, :global([data-place='beside']) .intro :global(.linkrow) { flex-basis: 100%; }
+  :global([data-place='beside'][data-intro='center']) .intro { justify-content: center; }
   @media (max-width: 720px) {
-    .intro { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
-    .intro-row { display: contents; }
-    .intro { padding-bottom: 40px; }
-    .name { grid-row: 1; text-align: center; margin-top: 14px; }
-    .intro .intro-row :global(.portrait) { grid-row: 2; margin: 12px 0 20px; }
-    .intro-text :global(.linkrow) { margin-top: 1.7em; }
-    .intro .intro-text { grid-row: 3; justify-self: stretch; font-size: calc(var(--text-size) + 1.5px); }
+    :global([data-place='corner']) .intro { display: flex; }
+    :global([data-place='corner']) .pic { --portrait-size: 140px; }
   }
 
-  @media (max-width: 900px) {
-    .intro-row { flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
-    .intro-text { flex: none; width: 100%; max-width: 580px; }
-    .intro-row :global(.portrait) { margin: 0 0 0 -28px; }
-    :global([data-hero='name']) .intro-row { margin-top: 12px; }
+  /* The left-aligned variant (`intro: 'left'` in src/data/site.ts): the same pieces,
+     stacked from the left edge, with a wider measure for the text. */
+  :global([data-intro='left']) .intro { align-items: flex-start; text-align: left; --portrait-size: 132px; gap: 20px; }
+  :global([data-intro='left']) .intro-text { max-width: 42em; }
+  :global([data-intro='left']) .intro :global(.linkrow) { justify-content: flex-start; }
+
+  @media (max-width: 720px) {
+    .intro { gap: 18px; padding-block: 28px 36px; --portrait-size: 140px; }
+    :global([data-intro='left']) .intro { --portrait-size: 112px; }
+    .intro-text { font-size: var(--text-size); }
   }
 </style>

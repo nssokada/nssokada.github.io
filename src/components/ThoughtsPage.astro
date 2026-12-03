@@ -1,0 +1,37 @@
+---
+// One page of thoughts (all, or one kind): the heading, the tabs and the grid.
+import Base from '../layouts/Base.astro';
+import ThoughtTabs from './ThoughtTabs.astro';
+import ThoughtGrid from './ThoughtGrid.astro';
+import { allThoughts, type ThoughtKind } from '../lib/thoughts';
+
+interface Props {
+  kind?: ThoughtKind;
+  title: string;
+  description: string;
+}
+const { kind, title, description } = Astro.props;
+const thoughts = await allThoughts(kind);
+---
+
+<Base title={title} description={description}>
+  <section class="wrap page-head">
+    <h1>Thoughts</h1>
+    <p class="lede">Ideas drawn as pictures: things I've been thinking about, and things I've been writing about.</p>
+    <ThoughtTabs />
+  </section>
+
+  <section class="wrap section">
+    {
+      thoughts.length > 0 ? (
+        <ThoughtGrid thoughts={thoughts} />
+      ) : (
+        <p class="read empty">Nothing here yet.</p>
+      )
+    }
+  </section>
+</Base>
+
+<style>
+  .empty { color: var(--muted); text-align: center; }
+</style>

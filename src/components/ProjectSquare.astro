@@ -1,0 +1,17 @@
+---
+// A project's square (see SquareTile): the line drawing at
+// src/assets/projects/<id>/square.svg. A project without one shows its lead image.
+import SquareTile from './SquareTile.astro';
+import type { Project } from '../lib/projects';
+
+interface Props {
+  project: Project;
+  size?: 'card' | 'page' | 'mini';
+}
+const { project, size = 'card' } = Astro.props;
+const svgs = import.meta.glob('/src/assets/projects/*/square.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const svg = svgs[`/src/assets/projects/${project.id}/square.svg`];
+const { title, image, imageAlt } = project.data;
+---
+
+<SquareTile caption={title} svg={svg} image={svg ? undefined : image} imageAlt={imageAlt} size={size} />

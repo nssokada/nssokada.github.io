@@ -1,0 +1,98 @@
+---
+// A floating panel for trying the site's look-and-feel options live: the homepage
+// introduction's alignment, the backdrop behind it, the accent palette and the theme.
+// It renders in the dev server only (never in a build), applies each choice to <html>
+// at once, and shows the lines to paste into src/data/site.ts to keep a choice.
+import { site } from '../data/site';
+
+const groups = [
+  { key: 'intro', label: 'intro', options: ['center', 'left'], current: site.intro, note: 'homepage only' },
+  { key: 'backdrop', label: 'backdrop', options: ['dots', 'dots-light', 'dots-ring', 'gradient', 'none'], current: site.backdrop, note: 'homepage only' },
+  { key: 'portrait', label: 'portrait', options: ['dots', 'plain', 'none'], current: site.portrait, note: 'homepage only' },
+  { key: 'place', label: 'portrait place', options: ['corner', 'above', 'beside'], current: site.portraitPlace, note: 'homepage only' },
+  { key: 'tiles', label: 'tiles', options: ['theme', 'black'], current: site.tiles },
+  { key: 'palette', label: 'palette', options: ['ember', 'dusk', 'sage', 'sand', 'ink'], current: site.palette },
+  { key: 'theme', label: 'theme', options: ['light', 'dark'], current: 'light' },
+] as const;
+---
+
+{
+  import.meta.env.DEV && (
+    <aside class="switcher" aria-label="Style switcher (dev only)">
+      <button class="toggle" type="button" aria-expanded="false" aria-controls="style-panel"><span aria-hidden="true">/</span>style</button>
+      <div class="panel" id="style-panel" hidden>
+        {groups.map((g) => (
+          <fieldset data-key={g.key}>
+            <legend>{g.label}{g.note && <span class="note"> · {g.note}</span>}</legend>
+            {g.options.map((o) => (
+              <label><input type="radio" name={`style-${g.key}`} value={o} checked={o === g.current} /> {o}</label>
+            ))}
+          </fieldset>
+        ))}
+        <p class="keep">To keep a choice, set it in <code>src/data/site.ts</code>:</p>
+        <pre class="out" aria-live="polite"></pre>
+      </div>
+    </aside>
+  )
+}
+
+<style>
+  .switcher { position: fixed; right: 16px; bottom: 16px; z-index: 50; font-family: var(--font-ui); font-size: 13px; }
+  .toggle {
+    appearance: none; font: inherit; min-height: 34px; padding: 0 14px; border: 1px solid var(--fg); border-radius: 999px;
+    background: var(--bg); color: var(--fg); cursor: pointer; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+  }
+  .toggle[aria-expanded='true'] { background: var(--fg); color: var(--bg); }
+  .panel {
+    position: absolute; right: 0; bottom: 44px; width: 260px; padding: 14px 16px 12px;
+    border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--fg); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
+  }
+  fieldset { border: 0; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+  legend { width: 100%; margin-bottom: 4px; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; font-size: 11px; }
+  .note { text-transform: none; letter-spacing: 0; }
+  label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+  input { margin: 0; accent-color: var(--fg); }
+  .keep { margin: 8px 0 4px; color: var(--muted); font-size: 12px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+  .out { margin: 0; padding: 8px 10px; border-radius: 4px; background: var(--surface); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.5; white-space: pre; }
+  @media print { .switcher { display: none; } }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const box = document.querySelector<HTMLElement>('.switcher');
+  if (box) {
+    const toggle = box.querySelector<HTMLButtonElement>('.toggle')!;
+    const panel = box.querySelector<HTMLElement>('.panel')!;
+    const out = box.querySelector<HTMLElement>('.out')!;
+    toggle.addEventListener('click', () => {
+      const open = panel.hidden;
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); } });
+
+    // The theme radio follows the live theme (the header toggle can change it too).
+    const themeRadios = box.querySelectorAll<HTMLInputElement>('input[name="style-theme"]');
+    const syncTheme = () => themeRadios.forEach((r) => (r.checked = r.value === root.dataset.theme));
+    syncTheme();
+    new MutationObserver(syncTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+    const show = () => {
+      const pick = (k: string) => box.querySelector<HTMLInputElement>(`input[name="style-${k}"]:checked`)?.value;
+      out.textContent = `intro: '${pick('intro')}',\nbackdrop: '${pick('backdrop')}',\nportrait: '${pick('portrait')}',\nportraitPlace: '${pick('place')}',\ntiles: '${pick('tiles')}',\npalette: '${pick('palette')}',`;
+    };
+    box.querySelectorAll<HTMLInputElement>('input[type=radio]').forEach((r) => r.addEventListener('change', () => {
+      const key = r.name.replace('style-', '');
+      if (key === 'theme') {
+        root.dataset.theme = r.value;
+        try { localStorage.setItem('theme', r.value); } catch {}
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', r.value === 'dark' ? '#000000' : '#ffffff');
+      } else {
+        root.dataset[key] = r.value;
+      }
+      show();
+    }));
+    show();
+  }
+</script>

@@ -4,6 +4,7 @@ shortTitle: "deja-vu"
 summary: "A virtual reality paradigm that puts people inside moving, first-person scenes to study recall, familiarity, and the feeling of déjà vu."
 emphasis:
   neuroscience: "A VR paradigm with 128 first-person scenes for studying recall, familiarity, and déjà vu, tested across three levels of immersion."
+  cognition: "128 virtual scenes built in matched-layout pairs, and a task that reliably produces déjà vu in the lab when recall of a look-alike scene fails."
 period: "2020 to 2024"
 sortDate: 2024-06-01
 status: "Published"
@@ -20,17 +21,72 @@ collaborators:
   - "Nigel P. Pedersen"
 topics: ["neuroscience", "memory", "vr"]
 accent: "dawn"
+image: "../../assets/projects/deja-vu-vr-memory/pair-airplane-library.jpg"
+imageAlt: "Two virtual scenes side by side from the tour's point of view: an airplane cabin and a library. Different places, but the aisle, the rows of objects on either side, and the camera's path are laid out the same way."
 links:
-  - label: "Paper (Behavior Research Methods)"
+  - label: "Read our paper"
     href: "https://doi.org/10.3758/s13428-023-02243-w"
   - label: "Stimuli and data (OSF)"
     href: "https://osf.io/s68rc/"
 publications: ["vr-paradigm-2024", "deja-vu-case-2021", "eye-gaze-familiarity-2024"]
 ---
 
+import Walkthrough from '../../components/Walkthrough.astro';
+import Step from '../../components/Step.astro';
+import Panorama from '../../components/Panorama.astro';
+import pairBeachStreet from '../../assets/projects/deja-vu-vr-memory/pair-beach-street.jpg';
+import panoAirplane from '../../assets/projects/deja-vu-vr-memory/pano-airplane.jpg';
+import panoLibrary from '../../assets/projects/deja-vu-vr-memory/pano-library.jpg';
+import viewLibrary from '../../assets/projects/deja-vu-vr-memory/view-library.jpg';
+
 Most memory experiments show people static pictures or word lists. But remembering an episode from your life is closer to remembering your place in a scene that unfolds around you. This project built a set of virtual environments, and a task to go with them, for studying memory from that first-person point of view.
 
 One thing the task can do reliably is produce déjà vu in the lab: the feeling that a new place is familiar when you cannot say why.
+
+**The short version:** we built 128 scenes as 64 pairs, where the two scenes in a pair are different places with the same spatial layout. When people toured a new scene whose layout matched one they had seen, but could not recall the earlier scene, the new one felt more familiar and produced more déjà vu. That held whether the tours ran as video online, as video in the lab, or in a VR headset, and both recall and déjà vu were higher in the headset.
+
+## How it works
+
+<Walkthrough graphic="dejavu" label="The paradigm, piece by piece">
+  <Step title="A scene unfolds around you">
+
+Each stimulus is a virtual environment, rendered as a 360° tour video. Participants are carried through it on a short first-person tour, as if walking the aisle of a library.
+
+  </Step>
+  <Step title="Every scene has a twin">
+
+Scenes come in pairs. Here the library's twin is an airplane cabin: a different place with nothing in common on the surface.
+
+  </Step>
+  <Step title="Same layout underneath">
+
+In both scenes the objects sit at the same positions, the open path runs through the same space, and the camera follows the same route. 64 such pairs make up the 128 scenes.
+
+  </Step>
+  <Step title="The tour stops before the turn">
+
+Participants study one member of some pairs. At test, they tour new scenes, half of which share a layout with a studied one. Each tour stops just before the path turns left or right.
+
+  </Step>
+  <Step title="Then we ask">
+
+Did it feel like déjà vu? Which way does the path turn next, and how sure are you? How familiar does it feel? And can you name the studied scene it brings to mind? The analyses focus on trials where that last answer is wrong.
+
+  </Step>
+  <Step title="Three ways to run it">
+
+The same task ran as video online, as video in the lab, and in a VR headset, so the stimuli can be used wherever the study is.
+
+  </Step>
+</Walkthrough>
+
+<Panorama
+  scenes={[{ label: 'Library', image: panoLibrary }, { label: 'Airplane', image: panoAirplane }]}
+  fallback={viewLibrary}
+  fallbackAlt="A first-person view down the aisle of the virtual library scene."
+  caption="Look around one of the scenes, then switch to its twin without moving. The place changes; the layout does not. Frames from the project's tour videos."
+  yaw={-90}
+/>
 
 ## The idea
 
@@ -40,7 +96,10 @@ Déjà vu may come from spatial resemblance. If a new scene is laid out like one
 
 We built 128 distinct virtual environments, arranged as 64 pairs. The two scenes in a pair are different places, such as a playground and a junkyard, with objects placed at matching locations and the same camera path through them. Each path ends in a turn.
 
+<Figure src={pairBeachStreet} alt="Two virtual scenes side by side: a wooden boardwalk between palm trees on a beach, and a two-lane road between street lamps on a grassy plain. The path, the tall objects lining it, and the horizon sit in the same places in both." caption="Two scenes from the project's tour videos, built as a matched pair. The beach and the road are different places, but the path, the objects along it, and the camera's route through them are laid out the same way. Scenes like these are what let a new place feel familiar without being recognized." wide />
+
 The scenes were built in Unity from open-source 3D objects. We quantified how similar each pair's layout was by computing the Sørensen–Dice index on binary images of each scene taken from an isometric perspective.
+
 
 ## The task
 

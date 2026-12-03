@@ -1,0 +1,21 @@
+---
+title: 'A thought, drawn'
+summary: 'How a thought on this site is put together: one square, one line, a few sentences.'
+date: 2026-12-03
+kind: thinking
+draft: true
+---
+
+This is the shape of a thought. The square above is `src/assets/thoughts/example-thinking.svg`,
+a drawing in thin lines on black, and its caption is this entry's title.
+
+Under it, a few sentences at most. The one-line `summary` in the front matter is what the
+grid shows under the square.
+
+To write one: copy this file in `src/content/thoughts/`, give it a new name, draw a square
+SVG of the same name in `src/assets/thoughts/`, and remove `draft: true`. Drafts only show
+in development.
+
+A drawing exported as an image works too: put it next to this file and set `image: ./name.png`
+(and `imageAlt`) in the front matter. It then fills the square on its own, with no caption laid
+over it.

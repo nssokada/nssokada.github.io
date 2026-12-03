@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A cautious partner and a bold one move toward each other and meet in the middle. -->
+  <path d="M200 90 V310" stroke-dasharray="2 8" />
+  <path d="M80 110 C110 170 150 220 190 250" />
+  <path d="M320 110 C290 170 250 220 210 250" />
+  <circle cx="80" cy="110" r="7" />
+  <circle cx="320" cy="110" r="7" fill="currentColor" />
+  <circle cx="200" cy="256" r="5" />
+  <path d="M90 300 H150 M250 300 H310" />
+</svg>

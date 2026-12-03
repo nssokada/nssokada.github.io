@@ -21,7 +21,7 @@ const { src, alt, caption, wide = false } = Astro.props;
 
 <style>
   .figure { margin: 2em 0; }
-  .figure.wide { width: min(var(--page), calc(100vw - 2 * var(--gutter))); max-width: none; }
+  .figure.wide { width: min(var(--page), calc(100vw - 2 * var(--gutter))); max-width: none; position: relative; left: 50%; transform: translateX(-50%); }
   .figure :global(img) { width: 100%; border-radius: var(--radius); }
   figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; max-width: var(--read); line-height: 1.45; }
 </style>

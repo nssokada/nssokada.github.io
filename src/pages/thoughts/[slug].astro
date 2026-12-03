@@ -1,0 +1,65 @@
+---
+// One thought: a small square as a mark, the title and date, then the text.
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ThoughtVisual from '../../components/ThoughtVisual.astro';
+import Figure from '../../components/Figure.astro';
+import Todo from '../../components/Todo.astro';
+import Link from '../../components/Link.astro';
+import { allThoughts, thoughtTabs, type Thought } from '../../lib/thoughts';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const thoughts = await allThoughts();
+  const reserved = thoughtTabs.map((t) => t.path.split('/').filter(Boolean)[1]).filter(Boolean);
+  for (const t of thoughts) {
+    if (reserved.includes(t.id)) throw new Error(`Thought "${t.id}" clashes with the /thoughts/${t.id}/ tab; rename the file.`);
+  }
+  return thoughts.map((thought) => ({ params: { slug: thought.id }, props: { thought } }));
+}
+
+interface Props {
+  thought: Thought;
+}
+const { thought } = Astro.props;
+const { Content } = await render(thought);
+const fmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const tab = thoughtTabs.find((t) => t.kind === thought.data.kind) ?? thoughtTabs[0];
+---
+
+<Base title={thought.data.title} description={thought.data.summary} ogType="article">
+  <article class="wrap thought">
+    <div class="square" aria-hidden="true">
+      <ThoughtVisual thought={thought} size="mini" />
+    </div>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a class="plain" href={url('/thoughts/')}><span aria-hidden="true">/</span>thoughts</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a class="plain" href={url(tab.path)}>{tab.label}</a></li>
+      </ol>
+    </nav>
+    <header class="head">
+      <h1>{thought.data.title}</h1>
+      <p class="muted small">
+        <time datetime={thought.data.date.toISOString()}>{fmt.format(thought.data.date)}</time>
+        {thought.data.draft && <span class="draft"> · draft, shown in development only</span>}
+      </p>
+    </header>
+    <div class="prose">
+      <Content components={{ Todo, Figure, a: Link }} />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .thought { padding-top: clamp(20px, 3vw, 32px); }
+  .crumbs { max-width: var(--read); margin-inline: auto; }
+  .crumbs ol { justify-content: center; }
+  .square { width: 84px; margin: 0 auto 22px; }
+  .head { text-align: center; margin: 0 auto 28px; max-width: var(--read); }
+  .head h1 { font-size: clamp(24px, 3.2vw, 30px); letter-spacing: -0.015em; margin-bottom: 8px; }
+  .head p { margin: 0; }
+  .draft { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .prose { padding-bottom: clamp(36px, 6vw, 64px); }
+</style>

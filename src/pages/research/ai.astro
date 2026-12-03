@@ -1,14 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Label from '../../components/Label.astro';
-import ProjectGrid from '../../components/ProjectGrid.astro';
-import PublicationList from '../../components/PublicationList.astro';
+import ProjectSquares from '../../components/ProjectSquares.astro';
 import ResearchTabs from '../../components/ResearchTabs.astro';
+import PublicationsPointer from '../../components/PublicationsPointer.astro';
 import { projectsFor } from '../../lib/projects';
-import { publications } from '../../data/publications';
 
 const projects = await projectsFor('ai');
-const pubs = publications.filter((p) => ['llm-compromise-2026', 'eye-gaze-familiarity-2024'].includes(p.key));
 ---
 
 <Base
@@ -22,11 +20,11 @@ const pubs = publications.filter((p) => ['llm-compromise-2026', 'eye-gaze-famili
       emotion and what it implies for AI alignment.
     </p>
     <ResearchTabs />
+    <PublicationsPointer />
   </section>
 
   <section class="wrap section">
-    <Label>projects</Label>
-    <ProjectGrid projects={projects} audience="ai" />
+    <ProjectSquares projects={projects} audience="ai" />
   </section>
 
   <section class="wrap section">
@@ -35,10 +33,5 @@ const pubs = publications.filter((p) => ['llm-compromise-2026', 'eye-gaze-famili
       LLM evaluation, natural language processing, speech recognition, hierarchical Bayesian modeling, and
       reinforcement learning.
     </p>
-  </section>
-
-  <section class="wrap section">
-    <Label>publications</Label>
-    <PublicationList items={pubs} />
   </section>
 </Base>

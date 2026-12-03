@@ -1,0 +1,15 @@
+---
+// One quiet line under the research tabs: papers live on their own page, and on Google Scholar.
+import { url } from '../lib/url';
+import { site } from '../data/site';
+const scholar = site.links.find((l) => l.label === 'Scholar');
+---
+
+<p class="pointer">
+  Papers are listed on the <a href={url('/publications/')}>publications</a> page{scholar && <> and on <a href={scholar.href}>Google Scholar</a></>}.
+</p>
+
+<style>
+  .pointer { margin: 14px 0 0; font-size: 15px; color: var(--muted); }
+  .pointer a { color: var(--fg); }
+</style>

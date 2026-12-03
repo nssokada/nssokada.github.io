@@ -1,0 +1,17 @@
+---
+// A thought's square (see SquareTile): the drawing is the SVG at
+// src/assets/thoughts/<id>.svg, or the entry's `image`.
+import SquareTile from './SquareTile.astro';
+import type { Thought } from '../lib/thoughts';
+
+interface Props {
+  thought: Thought;
+  size?: 'card' | 'page' | 'mini';
+}
+const { thought, size = 'card' } = Astro.props;
+const svgs = import.meta.glob('/src/assets/thoughts/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const svg = svgs[`/src/assets/thoughts/${thought.id}.svg`];
+const { image, imageAlt, title } = thought.data;
+---
+
+<SquareTile caption={title} svg={svg} image={image} imageAlt={imageAlt} size={size} />

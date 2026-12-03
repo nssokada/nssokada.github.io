@@ -20,10 +20,26 @@ export const site = {
   lab: { label: 'Caltech Affect Lab', href: 'https://www.deanmobbslab.com/' },
   // What "cognition" in the introduction resolves to on hover (chosen by Noah).
   cognitionPhrase: 'memory · language',
-  // Top-of-homepage layout: 'name' (a large name heads the page, then text beside the
-  // portrait) or 'statement' (no name; larger text leads on its own).
-  hero: 'name' as 'name' | 'statement',
-  // Accent colors for the portrait halo, homepage wash and project thumbnails.
+  // Backdrop behind the homepage introduction:
+  //   'dots'        a faint grid of dots, strongest in the middle, fading out toward the edges
+  //   'dots-light'  the same grid, lighter and sparser
+  //   'dots-ring'   the reverse: clear in the middle, the dots gather toward the edges
+  //   'gradient'    the soft two-color wash
+  //   'none'        nothing
+  backdrop: 'dots-ring' as 'dots' | 'dots-light' | 'dots-ring' | 'gradient' | 'none',
+  // The portrait: 'dots' (a cloud of tiny dots that becomes the photo on hover or tap),
+  // 'plain' (the photo in a circle) or 'none'.
+  portrait: 'dots' as 'dots' | 'plain' | 'none',
+  // Where it sits: 'corner' (top right of the introduction), 'above' (above the name)
+  // or 'beside' (small, on the name's line).
+  portraitPlace: 'corner' as 'corner' | 'above' | 'beside',
+  // The square tiles: 'theme' (ink on the page color: black on white in light, white on
+  // black in dark) or 'black' (always black with white lines).
+  tiles: 'theme' as 'theme' | 'black',
+  // How the introduction sits: 'center' (one centered column) or 'left' (left-aligned,
+  // a little wider).
+  intro: 'left' as 'center' | 'left',
+  // Accent color pair, used faintly on project thumbnails that have no image.
   // Defined in src/styles/global.css: 'ember', 'dusk', 'sage', 'sand', 'ink'.
   palette: 'dusk' as 'ember' | 'dusk' | 'sage' | 'sand' | 'ink',
   // Visitor counts via GoatCounter (privacy-friendly: no cookies, no personal data).
@@ -39,9 +55,9 @@ export const site = {
 // (project pages live under /projects/ but belong to research).
 export const nav = [
   { label: 'home', path: '/' },
+  { label: 'thoughts', path: '/thoughts/' },
   { label: 'updates', path: '/updates/' },
   { label: 'research', path: '/research/', also: ['/projects/'] },
+  { label: 'publications', path: '/publications/' },
   { label: 'tools', path: '/tools/' },
-  // Writing is held back until the first essay exists: rename src/pages/_writing to
-  // src/pages/writing and add { label: 'writing', path: '/writing/' } here.
 ];

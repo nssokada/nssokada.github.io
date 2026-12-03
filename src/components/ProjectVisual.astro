@@ -36,28 +36,12 @@ const { image, imageAlt, accent, shortTitle, title } = project.data;
     border-radius: var(--radius);
     background: var(--surface);
   }
-  .visual.hero { aspect-ratio: 21 / 9; }
-  /* Soft, airy gradient panels: color lives here, not in the page chrome. */
-  .gradient { display: flex; align-items: flex-end; padding: clamp(12px, 2vw, 18px); }
-  .gradient {
-    /* Each accent fades toward --base (the page color) in three steps. */
-    --base: #fff;
-    --strong: 72%;
-    --soft: 36%;
-    --faint: 12%;
-    --a: color-mix(in srgb, var(--c1) var(--strong), var(--base));
-    --a-soft: color-mix(in srgb, var(--c1) var(--soft), var(--base));
-    --a-faint: color-mix(in srgb, var(--c1) var(--faint), var(--base));
-    --b: color-mix(in srgb, var(--c2) var(--strong), var(--base));
-    --b-soft: color-mix(in srgb, var(--c2) var(--soft), var(--base));
-    --b-faint: color-mix(in srgb, var(--c2) var(--faint), var(--base));
-  }
-  /* Dark theme: the accents are white and gray, shading quietly up out of black. */
-  :global([data-theme='dark']) .gradient { --base: #000; --strong: 34%; --soft: 16%; --faint: 5%; }
-  .gradient[data-accent='orange'] { background: linear-gradient(to top right, var(--a) 0%, var(--a-soft) 55%, var(--a-faint) 100%); }
-  .gradient[data-accent='blue'] { background: linear-gradient(to top right, var(--b) 0%, var(--b-soft) 55%, var(--b-faint) 100%); }
-  .gradient[data-accent='dusk'] { background: linear-gradient(to top right, var(--b) 0%, var(--b-soft) 42%, var(--a-soft) 78%, var(--a) 100%); }
-  .gradient[data-accent='dawn'] { background: linear-gradient(to top right, var(--a) 0%, var(--a-soft) 40%, var(--b-soft) 76%, var(--b) 100%); }
+  .visual.hero { aspect-ratio: 2 / 1; }
+  /* Flat, quiet panels: a faint tint of one accent on the surface color. */
+  .gradient { display: flex; align-items: flex-end; padding: clamp(12px, 2vw, 18px); --tint: 16%; }
+  :global([data-theme='dark']) .gradient { --tint: 7%; }
+  .gradient[data-accent='orange'], .gradient[data-accent='dawn'] { background: color-mix(in srgb, var(--c1) var(--tint), var(--surface)); }
+  .gradient[data-accent='blue'], .gradient[data-accent='dusk'] { background: color-mix(in srgb, var(--c2) var(--tint), var(--surface)); }
   .mark { color: var(--fg); font-size: 14px; font-weight: var(--w-light); }
   /* Phones: a shorter band, so a list of projects is not mostly thumbnails. */
   @media (max-width: 720px) {

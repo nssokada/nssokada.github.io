@@ -1,9 +1,10 @@
 ---
 title: "Do LLM agents compromise like humans?"
 shortTitle: "llm-agents"
-summary: "Large-scale experiments comparing how 800 LLM agents and 764 people coordinate and take risks when two decision-makers have to choose together."
+summary: "800 LLM agents played the same two-player risky decision task as 764 people. They reached similar compromises, but got there by different social dynamics."
 emphasis:
-  venture: "Evaluation design for LLM agents: measuring how their risk-taking and coordination compare with human behavior."
+  ai: "A like-for-like comparison of 800 LLM agents and 764 people in a shared risky decision: similar compromises, different dynamics, weaker and decoupled responsibility judgments."
+  venture: "Evaluation design for LLM agents: a trial-by-trial behavioral audit of how agents compromise, adapt to a partner, and assign responsibility, benchmarked against human data."
 period: "2026"
 sortDate: 2026-11-01
 status: "Workshop paper, accepted"
@@ -11,17 +12,91 @@ institution: "Caltech"
 role: "Co-first author (equal contribution). Designed the experiments and evaluations."
 collaborators: ["Ketika Garg", "Wenning Deng", "Dean Mobbs"]
 links:
-  - label: "Paper (arXiv)"
+  - label: "Read our paper"
     href: "https://arxiv.org/abs/2611.29069"
+  - label: "Code and data (GitHub)"
+    href: "https://github.com/nssokada/llm-social-foraging"
 topics: ["ai", "decision-making"]
 accent: "dusk"
+image: "../../assets/projects/llm-agents-compromise/hero.png"
+imageAlt: "Two panels of foraging locations, individual versus dyad, for 764 humans and 800 LLM personas. In both, cautious and bold partners converge toward each other when they decide together."
 publications: ["llm-compromise-2026"]
 ---
 
-This project asks whether LLM agents handle shared decisions the way people do. We designed large-scale experiments that put 800 LLM agents in two-party (dyadic) decisions, and compared their coordination and risky decision-making with behavioral data from 764 humans.
+import Walkthrough from '../../components/Walkthrough.astro';
+import Step from '../../components/Step.astro';
+import LlmExplorer from '../../components/LlmExplorer.astro';
+import figure1 from '../../assets/projects/llm-agents-compromise/figure-1.png';
+import figure2 from '../../assets/projects/llm-agents-compromise/figure-2.png';
 
-The paper, *Do LLM agents compromise like humans? Risk and responsibility in dyadic decision-making*, was accepted to SocialAgent, the Second Workshop on Large Language Models for Social Reasoning and Simulation, at NeurIPS 2026. It is a workshop paper, not a main-conference paper.
+LLM-based agents are increasingly deployed where their decisions are coupled to someone else's: another agent, or a person. We asked whether they handle a shared, risky decision the way people do. Do they compromise toward a partner who tolerates risk differently? How do they divide responsibility for what happens? And do those judgments feed back into how they adjust?
 
-## Findings
+To answer this like-for-like, we gave 800 LLM agents the same two-player foraging task that 764 people had already played, and ran both through the same analysis code: the same task, the same data format, the same reinforcement-learning model fits, and the same statistical models.
 
-The agents and the people did not behave the same way. We identified systematic differences in compromise, reciprocity, and how responsibility is attributed.
+**The short version:** agents converged toward their partners much as people do, and they showed a self-serving bias in their responsibility judgments, as people do. But both effects came from different dynamics. Agents did not adjust reciprocally, weighed rewards more than their partners, and their responsibility judgments were decoupled from their behavior. Similar social outcomes can emerge from different social reasoning.
+
+## The task
+
+<Walkthrough graphic="llm" label="The task, piece by piece">
+  <Step title="Nine places, growing reward">
+
+Players forage along nine locations on a risk–reward gradient. The reward grows with the location, from $1 at the first to $81 at the ninth.
+
+  </Step>
+  <Step title="And growing danger">
+
+So does the chance of an attack by a predator, which costs a fixed $10. Two predators with different attack rates alternate, and which one is more dangerous has to be learned from experience.
+
+  </Step>
+  <Step title="Alone, then together">
+
+Each player first forages alone for 120 trials. Then, for 60 trials, with a partner: both predict the partner's choice, both choose independently, and the pair forages at the midpoint of the two choices. Rewards and losses are doubled and shared.
+
+  </Step>
+  <Step title="Who was responsible?">
+
+After each outcome, each member divides responsibility between self and partner: credit after a harvest, blame after a capture.
+
+  </Step>
+  <Step title="Personas set the appetite for risk">
+
+To create pairs with mismatched risk preferences, each agent received a one-sentence persona that states its attitude toward risk and never mentions the task. Three well-separated profiles, risk-averse, neutral, and risky, were paired in four compositions with 100 dyads each.
+
+  </Step>
+</Walkthrough>
+
+The human data come from the same task, run with 764 participants ([Deng, Garg & Mobbs, PNAS 2026](https://doi.org/10.1073/pnas.2602570123)).
+
+<LlmExplorer caption="Explore the data behind the paper. Try the task yourself, then see where each human and each agent foraged alone versus with a partner, and how much responsibility they took depending on who had been riskier. Built from the public replication data." />
+
+## The agents
+
+Every agent was Llama-3.3-70B-Instruct. Across eight persona variants, fitted risk preference rose monotonically with the persona, so the manipulation worked as intended before the dyadic experiment began.
+
+## What we found
+
+### Agents compromise, but not the way people do
+
+In both populations, the cautious partner advanced and the bold partner retreated, so dyads converged. But in agents, the cautious member moved more than the bold one, the reverse of the human pattern, and the compromise was more profitable than in human pairs. The difference shows up trial by trial. People move more when they are far from their partner and respond to the partner's previous move. Agents responded only weakly to the distance and showed no corresponding reciprocity.
+
+<Figure src={figure1} alt="Four panels. B and C: individual and dyadic foraging locations for cautious and bold members in humans and LLM personas, under low- and high-threat predators; both converge. D: mean foraging location by LLM persona, with risk-averse agents far below the human range and risky agents far above it. E: the change from individual to dyadic phase against the self–partner risk gap, with similar negative slopes for humans and agents." caption="Compromise in humans and LLM agents. Cautious and bold members of each pair converge when they forage together (B, humans; C, agents). The personas spread agents' risk-taking well beyond the human range (D), and in both populations the member who takes more risk than their partner moves toward them (E)." wide />
+
+### A weaker egocentric bias, decoupled from compromise
+
+People claim more credit for shared successes than blame for shared failures. Agents reproduced this bias, but it was smaller. In people, the bias tracks how much weight you put on your partner: those who weigh the partner more claim less. In agents that link was weak, and it disappeared once we accounted for how far apart the partners were.
+
+The outcome also shaped the judgments differently. Both populations took more responsibility when they had made the riskier choice. But people weighed their relative position most after a capture, absorbing more blame the riskier they had been. Agents weighed it most after a harvest.
+
+<Figure src={figure2} alt="Six panels. A and B: egocentric bias against social weight for humans and LLM personas; humans show a clear negative slope, agents a weak one. C: the distribution of social weight, lower in agents. D and E: responsibility attributed to self as a function of the self–partner step gap, after harvests and captures. In humans the capture curve sits below the harvest curve when the player was more cautious than the partner; in agents the two curves separate only when the player was the riskier one. F: the distribution of egocentric bias, narrower and closer to zero in agents." caption="Responsibility attribution. The self-serving bias is smaller in agents (F) and only weakly related to how much they weigh their partner (A–C). Both populations take more responsibility when they made the riskier choice, but the outcome shifts the pattern in opposite directions: people weigh their position most after a capture, agents after a harvest (D, E)." wide />
+
+## Why it matters
+
+Aggregate behavior that looks human can hide very different mechanisms. That has three practical consequences for anyone building or evaluating multi-agent systems.
+
+- **Audit the dynamics, not just the outcomes.** Agents reached human-like compromises without the reciprocal adjustment that drives them in people. Evaluations of multi-agent systems should look at trial-by-trial behavior and partner history, not only at where the system ends up.
+- **Self-reports are a weak basis for oversight.** The agents' responsibility judgments did not predict their compromise behavior, so asking a system who was responsible may say little about how it will act next.
+- **A sentence is enough to move risk-taking.** The persona manipulation is useful for controlled evaluation, and a warning: a small change in how an agent is framed can push it toward excessive risk in a high-stakes setting.
+
+## Limitations
+
+We tested one model family, so how far these patterns generalize across architectures, scales, and post-training regimes is open. Induced personas may make agents more deterministic than people, whose social uncertainty is probably what drives compromise and reciprocity in the first place. And we studied agent–agent pairs only; human–agent teams are the next step.

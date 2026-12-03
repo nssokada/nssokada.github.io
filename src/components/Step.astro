@@ -1,0 +1,25 @@
+---
+// One step of a Walkthrough. The title is a button so the step can be chosen by keyboard.
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<div class="wt-step">
+  <h3 class="wt-heading"><button class="wt-title" type="button">{title}</button></h3>
+  <div class="wt-text"><slot /></div>
+</div>
+
+<style>
+  .wt-step { min-height: 46vh; padding-block: 8px; transition: opacity 0.3s ease; }
+  /* Steps dim only once the script is running; without it every step reads at full strength. */
+  :global(.wt[data-js]) .wt-step:not([data-current]) { opacity: 0.42; }
+  .wt-heading { margin: 0 0 0.45em; font-size: 20px; }
+  .wt-title { appearance: none; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .wt-title::before { content: '// '; color: var(--muted); font-family: var(--font-ui); font-size: 0.8em; }
+  .wt-text :global(p) { margin: 0; font-size: 16px; line-height: 1.5; }
+  .wt-text :global(p + p) { margin-top: 0.6em; }
+  @media (max-width: 860px) { .wt-step { min-height: 38vh; } }
+  @media (prefers-reduced-motion: reduce) { .wt-step { transition: none; } }
+</style>

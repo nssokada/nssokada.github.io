@@ -1,31 +1,74 @@
 ---
 title: "EMLT: Emory Multimodal Learning Test"
 shortTitle: "emlt"
-summary: "A remote memory assessment built on video-based interactions and spoken responses, scored with speech recognition and natural language processing."
+summary: "A video-based test of learning and memory that assesses recall of naturalistic scenes immediately, after 30 minutes, and a week later from home, scored from what people say."
 emphasis:
-  product: "A remote memory assessment platform: participants respond aloud to video-based interactions, and an AI pipeline scores what they say."
-  ai: "AI scoring for a remote memory assessment: speech recognition and natural language processing applied to spoken memory responses."
-  venture: "A remote memory assessment platform with AI scoring, piloted with partners across three clinical institutions."
+  product: "A remote memory assessment platform: participants learn from short videos, respond aloud, and an AI pipeline scores what they say across a week of follow-up."
+  ai: "AI scoring for a memory assessment: speech recognition and natural language processing turn spoken recall of video scenes into scores and candidate digital biomarkers."
+  cognition: "A multimodal memory test built on short videos, with separate scores for the spoken story and the scene, and recall tracked over one week."
+  neuroscience: "A multimodal memory test for epilepsy research: recall of naturalistic video scenes tracked over one week in patients and controls."
+  venture: "A remote memory assessment platform with automated scoring, piloted with partners across three clinical institutions."
 period: "2020 to 2023"
 sortDate: 2023-12-01
-status: "Research platform"
+status: "Manuscript in preparation"
 institution: "Emory University School of Medicine"
 role: "Led development of the platform, built the AI scoring pipelines, and coordinated clinicians, researchers, and engineers."
 collaborators: ["Daniel Drane (advisor)"]
 topics: ["neuroscience", "ai", "assessment"]
 accent: "blue"
+image: "../../assets/projects/emlt/hero.svg"
+imageAlt: "Illustration of the EMLT: a short film is watched, its spoken story and the events around the speaker are both learned, and recall is tested right away, 30 minutes later, and one week later at home."
 ---
 
-The Emory Multimodal Learning Test (EMLT) is a remote memory assessment. A participant works through video-based interactions and answers out loud. Their spoken responses are then scored by a pipeline built on speech recognition and natural language processing.
+import Walkthrough from '../../components/Walkthrough.astro';
+import Step from '../../components/Step.astro';
 
-I led development of the platform as a research assistant with Daniel Drane at Emory University School of Medicine, working on epilepsy research.
+Clinical memory tests mostly ask people to learn word lists and simple figures, and they test recall within a single session. Real memories are not like that. They combine a person, a place, what was said, and what happened around it, and some of the most telling problems, such as rapid long-term forgetting, only show up over days. The Emory Multimodal Learning Test (EMLT) was built to measure memory under those more realistic conditions.
+
+I led the development of the test and its platform as a research assistant with Daniel Drane in the Department of Neurology at Emory University School of Medicine, working on epilepsy research.
+
+## How the test works
+
+<Walkthrough graphic="emlt" label="The pieces">
+  <Step title="A short film, not a word list">
+
+Participants watch a series of short, professionally produced video clips, each one to two minutes long, inside a gamified town environment built in Unity. Every clip introduces a character and a location.
+
+  </Step>
+  <Step title="Two stories at once">
+
+The character tells a story. At the same time a separate, wordless story unfolds in the scene around them. Both have to be taken in together, the way real events are.
+
+  </Step>
+  <Step title="Who, where, and what">
+
+Across the clips, participants learn names, link characters to places and objects, and recognize faces and scenes they have seen. That is what makes the test multimodal: it draws on language, perception, and spatial memory at once.
+
+  </Step>
+  <Step title="Recall, three times">
+
+Memory is tested immediately after learning, after a 30-minute delay, and one week later. The one-week session runs remotely, so participants can do it from home. The long delay is what makes accelerated forgetting detectable.
+
+  </Step>
+  <Step title="Spoken answers, scored by AI">
+
+Recall is given aloud. Speech recognition transcribes it and natural language processing scores it against the rubric, with the spoken story and the scene content scored separately.
+
+  </Step>
+</Walkthrough>
 
 ## What I built
 
-- The assessment platform: a remote memory assessment using video-based interactions and spoken responses.
-- AI scoring: pipelines using speech recognition and natural language processing to evaluate memory responses and candidate digital biomarkers of cognitive impairment.
-- The study infrastructure: I coordinated clinicians, researchers, and engineers on clinical study requirements, data infrastructure, automated scoring, and participant-facing tools.
+- **The platform.** The Unity application that administers the test in the clinic, and a web application for running sessions remotely that records spoken responses and gives examiners a scoring interface and a data dashboard.
+- **AI scoring.** Pipelines that transcribe spoken responses with speech recognition and score them against the rubric with natural language processing, so that recall can be scored consistently at scale, and so that features of what people say can be explored as candidate digital biomarkers of cognitive impairment.
+- **The study infrastructure.** I coordinated clinicians, researchers, and engineers on the study requirements, data infrastructure, automated scoring, and participant-facing tools, and established partnerships across three clinical institutions to pilot and validate the test.
 
-## Piloting and validation
+## The study
 
-I established partnerships across three clinical institutions to pilot and validate the tool.
+We have administered the EMLT to patients with temporal lobe epilepsy, evaluated before or after epilepsy surgery, to healthy controls, and to individual cases chosen to anchor the extremes of memory ability. The questions are the ones standard tests cannot answer: how much is lost between the same day and a week later, whether patients lose more than controls over that interval, whether the spoken narrative and the scene content are affected differently, and whether that depends on which side of the brain the epilepsy affects.
+
+A manuscript reporting the first findings is in preparation. Results will go here once the paper is out.
+
+## Why it matters
+
+For neuropsychology, the test is meant to catch strengths and weaknesses that unimodal, single-session tests miss, including accelerated forgetting that only a long delay can reveal. For the clinic, remote delivery and automated scoring mean that follow-up assessment no longer needs a patient to come back in, or an examiner to hand-score every response.

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+  <!-- Lines of text, one of which runs on. -->
+  <path d="M80 120 H280" />
+  <path d="M80 160 H240" />
+  <path d="M80 200 H320" />
+  <path d="M80 240 H200" />
+  <path d="M80 280 H260" />
+  <path d="M200 240 C260 240 300 200 340 160 C352 148 360 150 360 150" />
+</svg>

@@ -1,0 +1,97 @@
+---
+// The EMLT walkthrough graphic: what the test is made of, piece by piece. An illustration
+// drawn from the test's design (no stimuli, no faces, no data).
+---
+
+<div class="story-emlt">
+  <svg viewBox="0 0 400 300" aria-hidden="true">
+    <!-- Town backdrop -->
+    <g class="town">
+      {[[20, 40, 60, 40], [100, 30, 50, 50], [330, 40, 50, 40], [30, 210, 70, 40], [300, 200, 80, 50], [170, 230, 60, 30]].map(([x, y, w, h]) => <rect x={x} y={y} width={w} height={h} rx="3" />)}
+      <path d="M0 140 H400 M200 0 V300" />
+    </g>
+    <!-- Step 0: a short film -->
+    <g class="film">
+      <rect class="frame" x="130" y="90" width="140" height="90" rx="6" />
+      <path class="play" d="M192 120 L214 135 L192 150 Z" />
+      <text class="note" x="200" y="196" text-anchor="middle">a short film · 1–2 minutes</text>
+      <g class="figure"><circle cx="160" cy="128" r="9" /><path d="M150 160 a10 10 0 0 1 20 0" /></g>
+    </g>
+    <!-- Step 1: two stories at once -->
+    <g class="stories">
+      <g class="bubble"><path d="M24 96 h92 a8 8 0 0 1 8 8 v34 a8 8 0 0 1 -8 8 h-60 l-12 10 v-10 h-20 a8 8 0 0 1 -8 -8 v-34 a8 8 0 0 1 8 -8 z" /><path class="lines" d="M34 112 h70 M34 124 h54 M34 136 h62" /><text class="note" x="70" y="166" text-anchor="middle">what they say</text></g>
+      <g class="scene"><rect x="282" y="96" width="96" height="50" rx="6" /><circle cx="300" cy="112" r="6" /><circle cx="316" cy="124" r="6" /><rect x="340" y="108" width="24" height="24" rx="3" /><path class="motion" d="M300 120 q10 10 18 4" /><text class="note" x="330" y="166" text-anchor="middle">what happens around them</text></g>
+    </g>
+    <!-- Step 2: who, where, what -->
+    <g class="links">
+      {[['name', 70, 40], ['place', 330, 40], ['faces', 60, 250], ['objects', 340, 250]].map(([t, x, y]) => (
+        <g>
+          <path class="tie" d={`M200 135 L${x} ${y}`} />
+          <g class="chip" style={`transform: translate(${x}px, ${y}px)`}><rect x="-28" y="-11" width="56" height="22" rx="11" /><text y="4">{t}</text></g>
+        </g>
+      ))}
+    </g>
+    <!-- Step 3: recall three times -->
+    <g class="timeline">
+      <path class="rail" d="M60 262 H340" />
+      <path class="progress" d="M60 262 H340" />
+      {[[60, 'right away'], [200, '30 minutes later'], [340, 'one week later, at home']].map(([x, t]) => (
+        <g style={`transform: translate(${x}px, 262px)`}><circle r="6" /><text y="24" text-anchor="middle">{t}</text></g>
+      ))}
+      <path class="home" d="M332 232 l8 -7 l8 7 v8 h-16 z" />
+    </g>
+    <!-- Step 4: spoken, then scored -->
+    <g class="scoring">
+      <g class="mic"><rect x="54" y="92" width="14" height="24" rx="7" /><path d="M48 110 a13 13 0 0 0 26 0 M61 123 v8 M53 131 h16" /></g>
+      <path class="wave" d="M90 108 l6 -10 l6 20 l6 -24 l6 20 l6 -10 l6 6 l6 -14 l6 16 l6 -8" />
+      <g class="transcript"><rect x="176" y="92" width="76" height="40" rx="4" /><path class="lines" d="M184 102 h58 M184 112 h44 M184 122 h52" /></g>
+      <g class="bars">
+        <text class="note" x="276" y="98" >spoken story</text><rect class="track" x="276" y="103" width="96" height="8" rx="4" /><rect class="fill a" x="276" y="103" width="62" height="8" rx="4" />
+        <text class="note" x="276" y="126">the scene</text><rect class="track" x="276" y="131" width="96" height="8" rx="4" /><rect class="fill b" x="276" y="131" width="48" height="8" rx="4" />
+      </g>
+      <path class="flow" d="M72 108 H86 M148 108 H172 M256 112 H270" />
+    </g>
+    <text class="note" x="394" y="294" text-anchor="end">illustration</text>
+  </svg>
+</div>
+
+<style is:global>
+  .story-emlt { position: absolute; inset: 0; background: var(--surface); --t: 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .story-emlt svg { width: 100%; height: 100%; font-family: var(--font-ui); }
+  .story-emlt text { font-size: 11px; fill: var(--fg); }
+  .story-emlt .note { fill: var(--muted); font-size: 10px; }
+  .story-emlt .town rect { fill: var(--rule); opacity: 0.6; }
+  .story-emlt .town path { stroke: var(--rule); stroke-width: 6; fill: none; opacity: 0.6; }
+  .story-emlt .film .frame { fill: var(--bg); stroke: var(--fg); stroke-width: 1.5; }
+  .story-emlt .film .play { fill: var(--c1); }
+  .story-emlt .film .figure circle, .story-emlt .film .figure path { fill: none; stroke: var(--c2); stroke-width: 2; }
+  .story-emlt .film, .story-emlt .stories, .story-emlt .links, .story-emlt .timeline, .story-emlt .scoring { transition: opacity var(--t), transform var(--t); }
+  .story-emlt .stories, .story-emlt .links, .story-emlt .timeline, .story-emlt .scoring { opacity: 0; }
+  .story-emlt .bubble path, .story-emlt .scene rect { fill: var(--bg); stroke: var(--fg); stroke-width: 1.2; }
+  .story-emlt .lines { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; fill: none; }
+  .story-emlt .scene circle { fill: var(--c2); } .story-emlt .scene rect:nth-of-type(2) { fill: var(--c1); stroke: none; }
+  .story-emlt .scene .motion { fill: none; stroke: var(--fg); stroke-width: 1.2; }
+  .story-emlt .bubble, .story-emlt .scene { transition: transform var(--t); }
+  .story-emlt .bubble { transform: translate(60px, 0); } .story-emlt .scene { transform: translate(-60px, 0); }
+  .story-emlt .tie { stroke: var(--muted); stroke-dasharray: 3 3; fill: none; }
+  .story-emlt .chip rect { fill: var(--fg); } .story-emlt .chip text { fill: var(--bg); text-anchor: middle; font-size: 10px; }
+  .story-emlt .timeline .rail { stroke: var(--rule); stroke-width: 3; }
+  .story-emlt .timeline .progress { stroke: var(--c1); stroke-width: 3; stroke-dasharray: 280; stroke-dashoffset: 280; transition: stroke-dashoffset 1.6s ease 0.2s; }
+  .story-emlt .timeline circle { fill: var(--bg); stroke: var(--fg); stroke-width: 2; }
+  .story-emlt .timeline text { font-size: 10px; fill: var(--muted); }
+  .story-emlt .timeline .home { fill: none; stroke: var(--fg); stroke-width: 1.2; }
+  .story-emlt .mic rect, .story-emlt .mic path, .story-emlt .transcript rect { fill: none; stroke: var(--fg); stroke-width: 1.5; }
+  .story-emlt .wave { fill: none; stroke: var(--c2); stroke-width: 2; stroke-linejoin: round; }
+  .story-emlt .bars .track { fill: var(--rule); } .story-emlt .bars .fill.a { fill: var(--c1); } .story-emlt .bars .fill.b { fill: var(--c2); }
+  .story-emlt .flow { stroke: var(--muted); stroke-width: 1.2; }
+
+  .wt[data-active='1'] .story-emlt .stories { opacity: 1; }
+  .wt[data-active='1'] .story-emlt .bubble, .wt[data-active='1'] .story-emlt .scene { transform: none; }
+  .wt[data-active='2'] .story-emlt .links { opacity: 1; }
+  .wt[data-active='3'] .story-emlt .film, .wt[data-active='4'] .story-emlt .film { opacity: 0.25; }
+  .wt[data-active='3'] .story-emlt .timeline { opacity: 1; }
+  .wt[data-active='3'] .story-emlt .timeline .progress { stroke-dashoffset: 0; }
+  .wt[data-active='4'] .story-emlt .scoring { opacity: 1; }
+  .wt[data-active='4'] .story-emlt .town { opacity: 0.3; }
+  @media (prefers-reduced-motion: reduce) { .story-emlt * { transition: none !important; } }
+</style>

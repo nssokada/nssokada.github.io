@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A path that forks: one branch runs toward a reward, the other past a threat. -->
+  <path d="M70 320 C120 320 150 300 200 200" />
+  <path d="M200 200 C230 150 250 120 320 90" />
+  <path d="M200 200 C240 200 270 240 320 300" />
+  <circle cx="200" cy="200" r="4" fill="currentColor" />
+  <circle cx="320" cy="90" r="7" />
+  <path d="M300 288 l8 -12 l8 12 l8 -12 l8 12" />
+  <path d="M62 320 h16" />
+</svg>

@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Label from '../components/Label.astro';
+import PublicationList from '../components/PublicationList.astro';
+import { publications } from '../data/publications';
+import { site } from '../data/site';
+
+const scholar = site.links.find((l) => l.label === 'Scholar');
+---
+
+<Base
+  title="Publications"
+  description="Noah Okada's papers: LLM agents and dyadic decision-making, a virtual reality paradigm for memory research, and clinical neuropsychology case reports."
+>
+  <section class="wrap page-head">
+    <h1>Publications</h1>
+    <p class="lede">
+      Papers and conference contributions, newest first. {scholar && <>Citation counts and the full record are on <a href={scholar.href}>Google Scholar</a>.</>}
+    </p>
+  </section>
+
+  <section class="wrap section">
+    <Label>papers</Label>
+    <PublicationList items={publications} />
+  </section>
+</Base>

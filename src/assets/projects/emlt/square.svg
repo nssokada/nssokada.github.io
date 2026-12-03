@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A short film, the voice that recalls it, and a test now, after 30 minutes, and a week later. -->
+  <rect x="110" y="90" width="180" height="110" rx="3" />
+  <path d="M188 125 L218 145 L188 165 Z" />
+  <path d="M120 240 q10 -16 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" />
+  <path d="M90 300 H310" />
+  <path d="M100 292 V308 M150 292 V308 M300 292 V308" />
+  <circle cx="100" cy="300" r="3.5" fill="currentColor" />
+  <circle cx="150" cy="300" r="3.5" fill="currentColor" />
+  <circle cx="300" cy="300" r="3.5" fill="currentColor" />
+</svg>

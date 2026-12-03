@@ -1,0 +1,143 @@
+---
+// Life in weeks: one bubble per week, a row per year, ninety rows (laid out after
+// weeksoflife.com). The bubbles vary a little in size, on purpose, so the grid breathes. The weeks lived so
+// far are dark; the ones still to come are faint; the moments from src/data/life.ts are
+// colored, and show their label on hover, focus or tap. The "today" count is rendered at
+// build time and corrected in the browser, so the page is right on the day it is read.
+import { life } from '../data/life';
+
+const WEEKS = 52;
+const years = life.years;
+const total = years * WEEKS;
+const birth = new Date(life.birth + 'T00:00:00Z');
+const weekOf = (d: Date) => Math.floor((d.getTime() - birth.getTime()) / (7 * 86400000));
+const livedAtBuild = Math.max(0, Math.min(total, weekOf(new Date())));
+
+const KIND_COLORS: Record<string, string> = { work: 'var(--c1)', learning: 'var(--c2)', life: 'var(--sage)' };
+const moments = life.moments
+  .map((m) => ({ ...m, week: weekOf(new Date(m.date + 'T00:00:00Z')), color: m.color ?? KIND_COLORS[m.kind] ?? 'var(--fg)' }))
+  .filter((m) => m.week >= 0 && m.week < total);
+const byWeek = new Map(moments.map((m) => [m.week, m]));
+
+// Geometry, after weeksoflife.com: a row per year, 52 columns of small squares, with
+// gutters after every 4 weeks and every 5 years, weeks numbered across the top and
+// years down the left.
+const S = 9, C = 6.6, G = 5, LEFT = 34, TOP = 30;
+// A fixed, per-week wobble in size: the same every build, different from its neighbours.
+const wobble = (w: number) => { const x = Math.sin(w * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+const radius = (w: number) => 2.35 + wobble(w) * 1.35; // 2.35 to 3.7, in a 9-unit cell
+const col = (w: number) => w % WEEKS, row = (w: number) => Math.floor(w / WEEKS);
+const X = (c: number) => LEFT + c * S + Math.floor(c / 4) * G;
+const Y = (r: number) => TOP + r * S + Math.floor(r / 5) * G;
+const W = X(WEEKS - 1) + S + 6, H = Y(years - 1) + S + 6;
+const fmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', timeZone: 'UTC' });
+const legend = [...new Set(moments.map((m) => m.kind))].map((k) => ({ kind: k, color: KIND_COLORS[k] }));
+const weekTicks = [1, ...Array.from({ length: 13 }, (_, i) => (i + 1) * 4)];
+const yearTicks = [0, 1, ...Array.from({ length: Math.floor((years - 1) / 5) }, (_, i) => (i + 1) * 5)];
+---
+
+<figure class="life" data-birth={life.birth} data-total={total} data-weeks={WEEKS}>
+  <p class="count" aria-live="polite">
+    <span class="lived">{livedAtBuild.toLocaleString('en')}</span> of <span class="total">{total.toLocaleString('en')}</span> weeks
+  </p>
+  <div class="frame">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`A grid of ${total} dots, one per week of a ${years}-year life, with the weeks lived so far filled in and ${moments.length} marked moments.`}>
+      <g class="axis" aria-hidden="true">
+        <text class="axis-name" x={X(0)} y={9}>weeks</text>
+        {weekTicks.map((n) => <text x={X(n - 1) + C / 2} y={TOP - 6} text-anchor="middle">{n}</text>)}
+        <text class="axis-name" transform={`translate(8 ${Y(0)}) rotate(-90)`} text-anchor="end">years</text>
+        {yearTicks.map((n) => <text x={LEFT - 6} y={Y(n) + C / 2 + 3} text-anchor="end">{n}</text>)}
+      </g>
+      <g class="weeks">
+        {Array.from({ length: total }, (_, w) => {
+          const m = byWeek.get(w);
+          return (
+            <circle
+              cx={X(col(w)) + C / 2} cy={Y(row(w)) + C / 2} r={m ? Math.max(radius(w), 3.4) : radius(w)}
+              class:list={['w', { lived: w < livedAtBuild, now: w === livedAtBuild, moment: !!m }]}
+              style={m ? `--dot: ${m.color}` : undefined}
+              data-w={w}
+              tabindex={m ? 0 : undefined}
+              role={m ? 'button' : undefined}
+              aria-label={m ? `${m.label}, ${fmt.format(new Date(m.date + 'T00:00:00Z'))}` : undefined}
+              data-label={m?.label}
+              data-date={m ? fmt.format(new Date(m.date + 'T00:00:00Z')) : undefined}
+            />
+          );
+        })}
+      </g>
+    </svg>
+    <div class="tip" role="tooltip" hidden></div>
+  </div>
+  <p class="legend" aria-hidden="true">
+    <span><i class="sw lived"></i> lived</span>
+    <span><i class="sw"></i> ahead</span>
+    {legend.map((l) => <span><i class="sw" style={`--dot: ${l.color}`}></i> {l.kind}</span>)}
+  </p>
+</figure>
+
+<style>
+  .life { margin: 2em auto; max-width: 640px; --sage: #86cba6; }
+  .count { margin: 0 0 14px; text-align: center; font-family: var(--font-ui); font-size: 14px; color: var(--muted); }
+  .count .lived { color: var(--fg); font-size: 16px; }
+  .frame { position: relative; }
+  svg { width: 100%; height: auto; display: block; font-family: var(--font-ui); }
+  .axis text { font-size: 6.5px; fill: var(--muted); }
+  .axis .axis-name { font-size: 7px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .w { fill: var(--fg); fill-opacity: 0.13; transition: fill-opacity 0.3s ease, transform 0.2s ease; transform-box: fill-box; transform-origin: center; }
+  .w.lived { fill-opacity: 0.85; }
+  .w.now { fill-opacity: 1; animation: pulse 2s ease-in-out infinite; }
+  .w.moment { fill: var(--dot); fill-opacity: 1; cursor: pointer; outline: none; }
+  .w.moment:hover, .w.moment:focus-visible, .w.moment.on { transform: scale(1.6); }
+  .w.moment:focus-visible { stroke: var(--fg); stroke-width: 1; }
+  .tip {
+    position: absolute; z-index: 2; max-width: 240px; padding: 7px 10px; border-radius: 4px; pointer-events: none;
+    background: var(--fg); color: var(--bg); font-family: var(--font-ui); font-size: 13px; line-height: 1.35;
+    transform: translate(-50%, calc(-100% - 10px)); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  }
+  .tip :global(small) { display: block; opacity: 0.7; font-size: 12px; margin-top: 2px; }
+  .legend { margin: 14px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-family: var(--font-ui); font-size: 13px; color: var(--muted); }
+  .sw { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--fg)); opacity: 0.2; vertical-align: 0; margin-right: 2px; }
+  .sw.lived { opacity: 0.85; }
+  .sw[style] { opacity: 1; }
+  @keyframes pulse { 0%, 100% { fill-opacity: 1; } 50% { fill-opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .w.now { animation: none; } .w { transition: none; } }
+</style>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('.life')) {
+    // Correct "today" for the day the page is read.
+    const birth = new Date(fig.dataset.birth + 'T00:00:00Z').getTime();
+    const total = Number(fig.dataset.total);
+    const lived = Math.max(0, Math.min(total, Math.floor((Date.now() - birth) / (7 * 86400000))));
+    fig.querySelector('.lived')!.textContent = lived.toLocaleString('en');
+    const dots = fig.querySelectorAll<SVGCircleElement>('.w');
+    dots.forEach((d) => {
+      const w = Number(d.dataset.w);
+      d.classList.toggle('lived', w < lived);
+      d.classList.toggle('now', w === lived);
+    });
+
+    // Tooltip for the moments: hover, keyboard focus, or a tap.
+    const tip = fig.querySelector<HTMLElement>('.tip')!;
+    const frame = fig.querySelector<HTMLElement>('.frame')!;
+    let current: SVGCircleElement | null = null;
+    const show = (d: SVGCircleElement) => {
+      const fb = frame.getBoundingClientRect(), db = d.getBoundingClientRect();
+      tip.innerHTML = `${d.dataset.label}<small>${d.dataset.date}</small>`;
+      tip.style.left = `${db.left + db.width / 2 - fb.left}px`;
+      tip.style.top = `${db.top - fb.top}px`;
+      tip.hidden = false;
+      current?.classList.remove('on'); d.classList.add('on'); current = d;
+    };
+    const hide = () => { tip.hidden = true; current?.classList.remove('on'); current = null; };
+    fig.querySelectorAll<SVGCircleElement>('.w.moment').forEach((d) => {
+      d.addEventListener('pointerenter', () => show(d));
+      d.addEventListener('pointerleave', hide);
+      d.addEventListener('focus', () => show(d));
+      d.addEventListener('blur', hide);
+      d.addEventListener('click', () => (current === d && !tip.hidden ? hide() : show(d)));
+      d.addEventListener('keydown', (e) => { if (e.key === 'Escape') { hide(); d.blur(); } });
+    });
+  }
+</script>

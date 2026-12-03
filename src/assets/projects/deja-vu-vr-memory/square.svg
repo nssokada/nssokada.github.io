@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Two scenes with the same layout: an aisle receding to a vanishing point, twice. -->
+  <g>
+    <path d="M60 300 L130 150 M180 300 L140 150" />
+    <path d="M60 300 H180" />
+    <path d="M80 258 H169 M96 224 H160 M110 194 H152" />
+    <circle cx="135" cy="150" r="3" fill="currentColor" />
+  </g>
+  <g>
+    <path d="M220 300 L290 150 M340 300 L300 150" />
+    <path d="M220 300 H340" />
+    <path d="M240 258 H329 M256 224 H320 M270 194 H312" />
+    <circle cx="295" cy="150" r="3" fill="currentColor" />
+  </g>
+  <path d="M200 120 V330" stroke-dasharray="2 8" />
+</svg>

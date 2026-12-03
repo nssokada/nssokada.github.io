@@ -20,6 +20,7 @@ export const publications: Publication[] = [
     venue: 'SocialAgent: Second Workshop on Large Language Models for Social Reasoning and Simulation, NeurIPS 2026',
     kind: 'Workshop paper',
     note: 'Accepted. *Equal contribution.',
+    href: 'https://arxiv.org/abs/2611.29069',
   },
   {
     key: 'eye-gaze-familiarity-2024',

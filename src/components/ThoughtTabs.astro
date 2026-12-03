@@ -1,0 +1,15 @@
+---
+import { url } from '../lib/url';
+import { thoughtTabs } from '../lib/thoughts';
+const current = Astro.url.pathname;
+---
+
+<nav class="tabs" aria-label="Thought views">
+  {
+    thoughtTabs.map((t) => (
+      <a href={url(t.path)} aria-current={current === url(t.path) ? 'page' : undefined}>
+        <span aria-hidden="true">/</span>{t.label}
+      </a>
+    ))
+  }
+</nav>

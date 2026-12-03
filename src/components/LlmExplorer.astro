@@ -1,0 +1,226 @@
+---
+// Interactive figure for the LLM agents project, drawn from the paper's data
+// (src/data/llm-agents-figure.json, built from the public replication repository).
+// Three views: try the task, see how pairs compromise, and how responsibility is shared.
+import data from '../data/llm-agents-figure.json';
+interface Props {
+  caption?: string;
+}
+const { caption } = Astro.props;
+---
+
+<figure class="explorer">
+  <div class="views" role="tablist" aria-label="Views">
+    <button type="button" role="tab" data-view="task" aria-selected="true">Try the task</button>
+    <button type="button" role="tab" data-view="compromise" aria-selected="false">Compromise</button>
+    <button type="button" role="tab" data-view="blame" aria-selected="false">Responsibility</button>
+  </div>
+  <div class="stage">
+    <section class="view" data-view="task">
+      <div class="controls">
+        <div class="group" role="group" aria-label="Predator">
+          <span class="lbl">Predator</span>
+          <button type="button" data-pred="low" aria-pressed="true">low threat</button>
+          <button type="button" data-pred="high" aria-pressed="false">high threat</button>
+        </div>
+        <div class="group" role="group" aria-label="Location">
+          <span class="lbl">Forage at</span>
+          {data.task.locations.map((l) => <button type="button" data-loc={l} aria-pressed={l === 5 ? 'true' : 'false'}>{l}</button>)}
+        </div>
+        <button type="button" class="go" data-go>Forage once</button>
+      </div>
+      <svg class="chart" viewBox="0 0 640 300" aria-label="Expected value by location"></svg>
+      <p class="readout" aria-live="polite"></p>
+    </section>
+    <section class="view" data-view="compromise" hidden>
+      <div class="controls">
+        <div class="group" role="group" aria-label="Population">
+          <span class="lbl">Show</span>
+          <button type="button" data-pop="human" aria-pressed="true">humans</button>
+          <button type="button" data-pop="llm" aria-pressed="false">LLM agents</button>
+        </div>
+        <div class="group" role="group" aria-label="Predator">
+          <span class="lbl">Predator</span>
+          <button type="button" data-cpred="0" aria-pressed="true">low threat</button>
+          <button type="button" data-cpred="1" aria-pressed="false">high threat</button>
+        </div>
+      </div>
+      <svg class="chart" viewBox="0 0 640 360" aria-label="Where each member foraged alone and with a partner"></svg>
+      <p class="readout"></p>
+    </section>
+    <section class="view" data-view="blame" hidden>
+      <div class="controls">
+        <div class="group" role="group" aria-label="Population">
+          <span class="lbl">Show</span>
+          <button type="button" data-bpop="human" aria-pressed="true">humans</button>
+          <button type="button" data-bpop="llm" aria-pressed="false">LLM agents</button>
+          <button type="button" data-bpop="both" aria-pressed="false">both</button>
+        </div>
+      </div>
+      <svg class="chart" viewBox="0 0 640 320" aria-label="Share of responsibility taken by the player, by how much riskier they were than their partner"></svg>
+      <p class="readout"></p>
+    </section>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+  <script type="application/json" data-figure set:html={JSON.stringify(data)} />
+</figure>
+
+<style>
+  .explorer { margin: 2em 0; width: min(var(--page), calc(100vw - 2 * var(--gutter))); position: relative; left: 50%; transform: translateX(-50%); }
+  .views { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .views button, .controls button {
+    appearance: none; font: inherit; font-family: var(--font-ui); font-size: 14px; min-height: 34px; padding: 0 14px;
+    border: 1px solid var(--rule); border-radius: 999px; background: none; color: var(--fg); cursor: pointer;
+  }
+  .views button[aria-selected='true'], .controls button[aria-pressed='true'] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .controls button.go { border-color: var(--fg); }
+  .stage { border: 1px solid var(--rule); border-radius: var(--radius); padding: 16px; background: var(--bg); }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-bottom: 10px; }
+  .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .lbl { font-family: var(--font-ui); font-size: 13px; color: var(--muted); margin-right: 4px; }
+  .controls button[data-loc] { min-width: 34px; padding: 0 10px; }
+  .chart { width: 100%; height: auto; display: block; font-family: var(--font-ui); }
+  .readout { margin: 10px 0 0; min-height: 1.5em; font-size: 15px; text-align: center; }
+  figcaption { font-size: 14px; color: var(--muted); margin: 10px auto 0; max-width: var(--read); line-height: 1.45; text-align: center; }
+  @media (max-width: 720px) { .stage { padding: 12px; } .controls { gap: 8px 14px; } }
+</style>
+
+<script>
+  type Fig = { task: { locations: number[]; reward: number[]; loss: number; attack: Record<'low' | 'high', number[]> }; compromise: Record<'human' | 'llm', number[][]>; responsibility: Record<'human' | 'llm', Record<'harvest' | 'capture', number[][]>> };
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag: string, attrs: Record<string, string | number> = {}, text?: string) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLORS = { human: 'var(--c2)', llm: 'var(--c1)' };
+  const NAMES = { human: 'Humans', llm: 'LLM agents' };
+
+  for (const fig of document.querySelectorAll<HTMLElement>('.explorer')) {
+    const data: Fig = JSON.parse(fig.querySelector('[data-figure]')!.textContent || '{}');
+    const views = fig.querySelectorAll<HTMLElement>('.view');
+    fig.querySelectorAll<HTMLButtonElement>('[role=tab]').forEach((tab) => tab.addEventListener('click', () => {
+      fig.querySelectorAll('[role=tab]').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+      views.forEach((v) => v.hidden = v.dataset.view !== tab.dataset.view);
+    }));
+    const press = (buttons: NodeListOf<HTMLButtonElement>, on: HTMLButtonElement) => buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === on)));
+
+    // ── Try the task ──
+    {
+      const view = fig.querySelector<HTMLElement>('.view[data-view=task]')!;
+      const svg = view.querySelector<SVGSVGElement>('svg')!, out = view.querySelector<HTMLElement>('.readout')!;
+      const preds = view.querySelectorAll<HTMLButtonElement>('[data-pred]'), locs = view.querySelectorAll<HTMLButtonElement>('[data-loc]');
+      let pred: 'low' | 'high' = 'low', loc = 5, total = 0, trials = 0;
+      const { locations, reward, loss, attack } = data.task;
+      const ev = (p: 'low' | 'high', i: number) => (1 - attack[p][i]) * reward[i] - attack[p][i] * loss;
+      const X = (i: number) => 60 + i * 64, Y0 = 250, scale = 2.4;
+      const draw = () => {
+        svg.replaceChildren();
+        svg.append(el('line', { x1: 40, x2: 600, y1: Y0, y2: Y0, stroke: 'var(--rule)' }));
+        const best = locations.reduce((b, _, i) => ev(pred, i) > ev(pred, b) ? i : b, 0);
+        locations.forEach((l, i) => {
+          const v = ev(pred, i), h = Math.max(0, v) * scale, x = X(i);
+          const g = el('g', { class: 'loc', style: 'cursor: pointer' });
+          g.append(el('rect', { x: x - 22, y: Y0 - h, width: 44, height: h, rx: 3, fill: i === loc - 1 ? 'var(--fg)' : 'var(--c2)', opacity: i === loc - 1 ? 1 : 0.5 }));
+          g.append(el('text', { x, y: Y0 + 18, 'text-anchor': 'middle', 'font-size': 13, fill: 'var(--fg)' }, String(l)));
+          g.append(el('text', { x, y: Y0 - h - 6, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)' }, `$${reward[i]} · ${Math.round(attack[pred][i] * 100)}%`));
+          if (i === best) g.append(el('text', { x, y: Y0 + 36, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--c1)' }, '★ best on average'));
+          g.addEventListener('click', () => { loc = l; press(locs, locs[i]); draw(); });
+          svg.append(g);
+        });
+        svg.append(el('text', { x: 40, y: 24, 'font-size': 12, fill: 'var(--muted)' }, 'expected gain per trial: reward × (1 − attack chance) − $10 × attack chance'));
+        svg.append(el('text', { x: 600, y: 44, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--muted)' }, 'bar labels: reward · attack chance'));
+        const v = ev(pred, loc - 1);
+        out.textContent = `At ${loc} with the ${pred}-threat predator: $${reward[loc - 1]} if you are not attacked, a ${Math.round(attack[pred][loc - 1] * 100)}% chance of losing $${loss}. Expected gain ${v.toFixed(1)}.` + (trials ? ` You have foraged ${trials} time${trials > 1 ? 's' : ''} for $${total}.` : '');
+      };
+      preds.forEach((b) => b.addEventListener('click', () => { pred = b.dataset.pred as 'low' | 'high'; press(preds, b); draw(); }));
+      locs.forEach((b) => b.addEventListener('click', () => { loc = Number(b.dataset.loc); press(locs, b); draw(); }));
+      view.querySelector('[data-go]')!.addEventListener('click', () => {
+        const attacked = Math.random() < attack[pred][loc - 1];
+        total += attacked ? -loss : reward[loc - 1]; trials++;
+        draw();
+        out.textContent = (attacked ? `Captured at ${loc}: −$${loss}. ` : `Harvest at ${loc}: +$${reward[loc - 1]}. `) + `Total after ${trials} trial${trials > 1 ? 's' : ''}: $${total}.`;
+      });
+      draw();
+    }
+
+    // ── Compromise ──
+    {
+      const view = fig.querySelector<HTMLElement>('.view[data-view=compromise]')!;
+      const svg = view.querySelector<SVGSVGElement>('svg')!, out = view.querySelector<HTMLElement>('.readout')!;
+      const pops = view.querySelectorAll<HTMLButtonElement>('[data-pop]'), preds = view.querySelectorAll<HTMLButtonElement>('[data-cpred]');
+      let pop: 'human' | 'llm' = 'human', pred = 0;
+      const X = (v: number) => 70 + ((v - 1) / 8) * 540, Y = (v: number) => 300 - ((v - 1) / 8) * 260;
+      let dots: SVGCircleElement[] = [];
+      const draw = () => {
+        const rows = data.compromise[pop].filter((r) => r[0] === pred);
+        svg.replaceChildren();
+        for (let v = 1; v <= 9; v++) {
+          svg.append(el('line', { x1: X(v), x2: X(v), y1: 40, y2: 300, stroke: 'var(--rule)' }));
+          svg.append(el('line', { x1: 70, x2: 610, y1: Y(v), y2: Y(v), stroke: 'var(--rule)' }));
+          svg.append(el('text', { x: X(v), y: 318, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted)' }, String(v)));
+          svg.append(el('text', { x: 58, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 12, fill: 'var(--muted)' }, String(v)));
+        }
+        svg.append(el('line', { x1: X(1), y1: Y(1), x2: X(9), y2: Y(9), stroke: 'var(--muted)', 'stroke-dasharray': '4 4' }));
+        svg.append(el('text', { x: 340, y: 342, 'text-anchor': 'middle', 'font-size': 13, fill: 'var(--fg)' }, 'their own choice when alone'));
+        svg.append(el('text', { x: 16, y: 170, 'font-size': 13, fill: 'var(--fg)', transform: 'rotate(-90 16 170)', 'text-anchor': 'middle' }, 'their own choice with a partner'));
+        svg.append(el('text', { x: X(8.2), y: Y(8.6), 'font-size': 11, fill: 'var(--muted)' }, 'no change'));
+        dots = rows.map((r) => {
+          const c = el('circle', { cx: X(r[1]), cy: Y(r[2]), r: 3.2, fill: r[3] ? 'var(--fg)' : COLORS[pop], opacity: 0.45 }) as SVGCircleElement;
+          c.append(el('title', {}, `${r[3] ? 'bolder' : 'more cautious'} member: alone ${r[1]}, with partner ${r[2]}`));
+          svg.append(c); return c;
+        });
+        for (const [role, label] of [[0, 'more cautious member'], [1, 'bolder member']] as const) {
+          const sub = rows.filter((r) => r[3] === role);
+          const mi = sub.reduce((s, r) => s + r[1], 0) / sub.length, md = sub.reduce((s, r) => s + r[2], 0) / sub.length;
+          svg.append(el('line', { x1: X(mi), y1: Y(mi), x2: X(mi), y2: Y(md), stroke: role ? 'var(--fg)' : COLORS[pop], 'stroke-width': 3 }));
+          svg.append(el('circle', { cx: X(mi), cy: Y(md), r: 7, fill: role ? 'var(--fg)' : COLORS[pop], stroke: 'var(--bg)', 'stroke-width': 2 }));
+          const flip = X(mi) > 400;
+          svg.append(el('text', { x: X(mi) + (flip ? -12 : 12), y: Y(md) + 4, 'font-size': 12, fill: 'var(--fg)', 'text-anchor': flip ? 'end' : 'start' }, `${label}: ${mi.toFixed(1)} → ${md.toFixed(1)}`));
+        }
+        out.textContent = `${NAMES[pop]}, ${pred ? 'high' : 'low'}-threat predator: ${rows.length} member × predator cells. Each dot is one member's mean choice; the big dots are the role means. Dots below the dashed line chose safer ground with a partner, dots above chose further out.`;
+      };
+      pops.forEach((b) => b.addEventListener('click', () => { pop = b.dataset.pop as 'human' | 'llm'; press(pops, b); draw(); }));
+      preds.forEach((b) => b.addEventListener('click', () => { pred = Number(b.dataset.cpred); press(preds, b); draw(); }));
+      draw();
+    }
+
+    // ── Responsibility ──
+    {
+      const view = fig.querySelector<HTMLElement>('.view[data-view=blame]')!;
+      const svg = view.querySelector<SVGSVGElement>('svg')!, out = view.querySelector<HTMLElement>('.readout')!;
+      const pops = view.querySelectorAll<HTMLButtonElement>('[data-bpop]');
+      let pop: 'human' | 'llm' | 'both' = 'human';
+      const X = (g: number) => 70 + ((g + 8) / 16) * 540, Y = (v: number) => 270 - v * 230;
+      const draw = () => {
+        svg.replaceChildren();
+        for (const v of [0, 0.25, 0.5, 0.75, 1]) {
+          svg.append(el('line', { x1: 70, x2: 610, y1: Y(v), y2: Y(v), stroke: 'var(--rule)' }));
+          svg.append(el('text', { x: 58, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 12, fill: 'var(--muted)' }, `${Math.round(v * 100)}%`));
+        }
+        for (let g = -8; g <= 8; g += 2) svg.append(el('text', { x: X(g), y: 290, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--muted)' }, (g > 0 ? '+' : '') + g));
+        svg.append(el('line', { x1: X(0), x2: X(0), y1: 40, y2: 270, stroke: 'var(--muted)', 'stroke-dasharray': '4 4' }));
+        svg.append(el('text', { x: 340, y: 312, 'text-anchor': 'middle', 'font-size': 13, fill: 'var(--fg)' }, 'how much riskier the player was than the partner (steps)'));
+        svg.append(el('text', { x: 16, y: 155, 'font-size': 13, fill: 'var(--fg)', transform: 'rotate(-90 16 155)', 'text-anchor': 'middle' }, 'responsibility taken'));
+        const show: Array<'human' | 'llm'> = pop === 'both' ? ['human', 'llm'] : [pop];
+        let legendY = 30;
+        for (const p of show) for (const [outcome, dash] of [['harvest', ''], ['capture', '6 4']] as const) {
+          const pts = data.responsibility[p][outcome];
+          const d = pts.map((r, i) => `${i ? 'L' : 'M'}${X(r[0])} ${Y(r[1])}`).join(' ');
+          const path = el('path', { d, fill: 'none', stroke: COLORS[p], 'stroke-width': 2.5, 'stroke-dasharray': dash });
+          if (!reduce) { const len = 1200; path.setAttribute('stroke-dasharray', dash || String(len)); if (!dash) { path.setAttribute('stroke-dashoffset', String(len)); path.style.transition = 'stroke-dashoffset 1.2s ease'; requestAnimationFrame(() => requestAnimationFrame(() => path.setAttribute('stroke-dashoffset', '0'))); } }
+          svg.append(path);
+          pts.forEach((r) => { const c = el('circle', { cx: X(r[0]), cy: Y(r[1]), r: 3, fill: COLORS[p] }); c.append(el('title', {}, `${NAMES[p]}, after a ${outcome}, gap ${r[0]}: ${Math.round(r[1] * 100)}% (${r[2]} agents)`)); svg.append(c); });
+          svg.append(el('line', { x1: 420, x2: 450, y1: legendY, y2: legendY, stroke: COLORS[p], 'stroke-width': 2.5, 'stroke-dasharray': dash }));
+          svg.append(el('text', { x: 458, y: legendY + 4, 'font-size': 12, fill: 'var(--fg)' }, `${NAMES[p]} · after a ${outcome}`));
+          legendY += 18;
+        }
+        out.textContent = pop === 'both' ? 'Solid lines: after a harvest (credit). Dashed: after a capture (blame). Humans in lavender, agents in peach.' : `${NAMES[pop]}: the share of credit (solid) or blame (dashed) a player assigned to themselves, by how much riskier their choice was than their partner's. Points are means of per-agent means.`;
+      };
+      pops.forEach((b) => b.addEventListener('click', () => { pop = b.dataset.bpop as typeof pop; press(pops, b); draw(); }));
+      draw();
+    }
+  }
+</script>

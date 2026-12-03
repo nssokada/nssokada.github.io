@@ -1,0 +1,52 @@
+---
+// The grid of projects as squares (the same layout as the thoughts): each square is a
+// link, with the one-line summary and the period and status under it.
+import ProjectSquare from './ProjectSquare.astro';
+import { summaryFor, type Project } from '../lib/projects';
+import type { AudienceKey } from '../data/audiences';
+import { url } from '../lib/url';
+
+interface Props {
+  projects: Project[];
+  audience: AudienceKey;
+}
+const { projects, audience } = Astro.props;
+---
+
+<ul class="grid">
+  {
+    projects.map((p) => (
+      <li>
+        <a class="tile-link" href={url(`/projects/${p.id}/`)} aria-label={p.data.title}>
+          <ProjectSquare project={p} />
+        </a>
+        <p class="summary">{summaryFor(p, audience)}</p>
+        <p class="meta">
+          <span>{p.data.period}</span>
+          <span aria-hidden="true"> · </span>
+          <span>{p.data.status}</span>
+        </p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(28px, 4vw, 40px) clamp(18px, 3vw, 28px);
+  }
+  .tile-link { display: block; text-decoration: none; font-weight: var(--w-light); }
+  .summary { margin: 12px 0 0; font-size: 15px; line-height: 1.45; color: var(--fg); }
+  .meta { margin: 3px 0 0; font-size: 14px; color: var(--muted); }
+  @media (max-width: 720px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
+  }
+  @media (max-width: 440px) {
+    .grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  }
+</style>
