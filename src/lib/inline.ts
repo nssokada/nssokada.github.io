@@ -10,9 +10,3 @@ export function renderInline(text: string): string {
     return `<a href="${internal ? url(href) : href}">${label}</a>`;
   });
 }
-
-/** "2025-06" → "06/2025"; "2025" → "2025". */
-export function formatUpdateDate(date: string): string {
-  const [year, month] = date.split('-');
-  return month ? `${month}/${year}` : year;
-}
