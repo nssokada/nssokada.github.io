@@ -2,6 +2,11 @@
 // A project page reads like a short research post: centered title and takeaway, the paper
 // link up front, the project's square as a small mark (not a picture that carries the
 // page), then the story with a contents rail beside it.
+//
+// The page has two modes (`projectPages` in src/data/site.ts). 'brief' shows the
+// project's abstract in place of the story: a few paragraphs, the role, the collaborators
+// and the papers. 'full' renders the whole .mdx body. The stories are still being worked
+// on, so the published site is brief for now; `npm run dev` always shows the full pages.
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Label from '../../components/Label.astro';
@@ -13,6 +18,7 @@ import Todo from '../../components/Todo.astro';
 import Link from '../../components/Link.astro';
 import { allProjects, type Project } from '../../lib/projects';
 import { publicationsByKey } from '../../data/publications';
+import { site } from '../../data/site';
 import { url } from '../../lib/url';
 
 export async function getStaticPaths() {
@@ -25,9 +31,15 @@ interface Props {
 }
 const { project } = Astro.props;
 const { data } = project;
+// PROJECT_PAGES=brief|full on the command line overrides the site setting and the dev default.
+const override = import.meta.env.PROJECT_PAGES as string | undefined;
+const mode = override === 'brief' || override === 'full' ? override : import.meta.env.DEV ? 'full' : site.projectPages;
+const brief = mode === 'brief';
 const { Content, headings } = await render(project);
-// The contents rail lists the story's top-level sections.
-const sections = headings.filter((h) => h.depth === 2);
+// The contents rail lists the story's top-level sections. A brief page has none.
+const sections = brief ? [] : headings.filter((h) => h.depth === 2);
+// The abstract is written as paragraphs separated by blank lines.
+const abstract = (data.abstract ?? data.summary).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
 const pubs = data.publications.map((key) => {
   const pub = publicationsByKey[key];
@@ -96,7 +108,7 @@ const meta = [data.period, data.status, data.institution].filter(Boolean);
       }
       <div class="column">
         <div class="prose">
-          <Content components={{ Todo, Figure, a: Link }} />
+          {brief ? abstract.map((p) => <p>{p}</p>) : <Content components={{ Todo, Figure, a: Link }} />}
         </div>
       </div>
     </div>

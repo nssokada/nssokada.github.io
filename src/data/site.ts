@@ -42,6 +42,11 @@ export const site = {
   // Accent color pair, used faintly on project thumbnails that have no image.
   // Defined in src/styles/global.css: 'ember', 'dusk', 'sage', 'sand', 'ink'.
   palette: 'dusk' as 'ember' | 'dusk' | 'sage' | 'sand' | 'ink',
+  // Project pages: 'brief' shows each project's abstract, role, collaborators and papers;
+  // 'full' shows the whole story from the project's .mdx (walkthroughs, figures, results).
+  // `npm run dev` always shows the full pages, so the stories can be worked on while the
+  // published site stays brief. PROJECT_PAGES=brief or =full on the command line overrides both.
+  projectPages: 'brief' as 'brief' | 'full',
   // Visitor counts via GoatCounter (privacy-friendly: no cookies, no personal data).
   // Set this to the site code chosen at sign-up (the "mycode" in mycode.goatcounter.com)
   // to turn counting on; null = off. Only the published site counts, never the preview.

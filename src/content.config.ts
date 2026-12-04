@@ -13,6 +13,10 @@ const projects = defineCollection({
       title: z.string(),
       shortTitle: z.string().optional(),
       summary: z.string(),
+      // A short account of the project, one or more paragraphs separated by blank lines:
+      // what it is, what I did, where it stands. Shown when the page is brief
+      // (`projectPages` in src/data/site.ts). Falls back to `summary`.
+      abstract: z.string().optional(),
       // Optional alternate one-liners for audience pages (e.g. product framing).
       emphasis: z.record(z.string(), z.string()).default({}),
       period: z.string(),

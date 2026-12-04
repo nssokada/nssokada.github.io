@@ -15,6 +15,7 @@ Static site built with [Astro](https://astro.build) and MDX. Deploys to GitHub P
 | To change… | Edit… |
 | --- | --- |
 | A project's story or facts | `src/content/projects/<slug>.mdx` (one file per project; every page reads from it) |
+| What a project page shows: the short `abstract` (brief) or the whole story (full) | `projectPages` in `src/data/site.ts`. The published site is brief while the stories are reworked; `npm run dev` always shows the full pages. `PROJECT_PAGES=brief npm run dev` previews the brief ones |
 | Which projects a landing page shows, and their order | `src/data/audiences.ts` |
 | Publications | `src/data/publications.ts` |
 | Contact links, lab link, CV file | `src/data/site.ts` |
