@@ -1,11 +1,12 @@
 // The life-in-weeks calendar (src/components/LifeWeeks.astro, shown by the thought
 // "Four thousand weeks"). One dot per week; 90 years of them.
 //
-// `birth` is the start of the first week.
+// `birth` is the start of the first week: the Monday of the week of birth, not the day
+// itself, so the exact date is not published (the page source carries this value).
 // `moments` are the weeks to color. Dates are ISO (YYYY-MM-DD). `kind` picks the color
 // (see LifeWeeks.astro); a `color` of your own overrides it.
 export const life = {
-  birth: '2001-05-30',
+  birth: '2001-05-28',
   years: 90,
   // Each kind has a color: 'work' is the first accent, 'learning' the second, 'life' the
   // sage green. Add kinds freely; give each a color in LifeWeeks.astro.
