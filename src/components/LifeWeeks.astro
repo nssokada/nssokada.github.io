@@ -13,7 +13,7 @@ const birth = new Date(life.birth + 'T00:00:00Z');
 const weekOf = (d: Date) => Math.floor((d.getTime() - birth.getTime()) / (7 * 86400000));
 const livedAtBuild = Math.max(0, Math.min(total, weekOf(new Date())));
 
-const KIND_COLORS: Record<string, string> = { work: 'var(--c1)', learning: 'var(--c2)', life: 'var(--sage)' };
+const KIND_COLORS: Record<string, string> = { work: 'var(--m-work)', education: 'var(--m-education)', life: 'var(--m-life)' };
 const moments = life.moments
   .map((m) => ({ ...m, week: weekOf(new Date(m.date + 'T00:00:00Z')), color: m.color ?? KIND_COLORS[m.kind] ?? 'var(--fg)' }))
   .filter((m) => m.week >= 0 && m.week < total);
@@ -77,7 +77,12 @@ const yearTicks = [0, 1, ...Array.from({ length: Math.floor((years - 1) / 5) }, 
 </figure>
 
 <style>
-  .life { margin: 2em auto; max-width: 640px; --sage: #86cba6; }
+  .life { margin: 2em auto; max-width: 640px; }
+  /* The moment colors: the site's accent pair and a sage green. The dark theme turns the
+     accents white and gray elsewhere; here the colors stay, in the dusk pair, so the
+     marked weeks still stand out on black. */
+  .life { --m-work: var(--c1); --m-education: var(--c2); --m-life: #86cba6; }
+  :global([data-theme='dark']) .life { --m-work: #f29a7a; --m-education: #9a8af0; --m-life: #86cba6; }
   .count { margin: 0 0 14px; text-align: center; font-family: var(--font-ui); font-size: 14px; color: var(--muted); }
   .count .lived { color: var(--fg); font-size: 16px; }
   .frame { position: relative; }
