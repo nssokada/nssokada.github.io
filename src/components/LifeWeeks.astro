@@ -19,20 +19,22 @@ const moments = life.moments
   .filter((m) => m.week >= 0 && m.week < total);
 const byWeek = new Map(moments.map((m) => [m.week, m]));
 
-// Geometry, after weeksoflife.com: a row per year, 52 columns of small squares, with
-// gutters after every 4 weeks and every 5 years, weeks numbered across the top and
-// years down the left.
-const S = 9, C = 6.6, G = 5, LEFT = 34, TOP = 30;
+// Geometry: a row per year, in two blocks side by side: the first half of the year
+// (weeks 1 to 26) and the second (27 to 52), each split into its two quarters by a small
+// gutter, with a wider gutter after every 5 years. Weeks are numbered across the top of
+// each block, years down the left.
+const HALF = 26, QUARTER = 13;
+const S = 9, C = 6.6, G = 5, BLOCK = 22, LEFT = 34, TOP = 30;
 // A fixed, per-week wobble in size: the same every build, different from its neighbours.
 const wobble = (w: number) => { const x = Math.sin(w * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
 const radius = (w: number) => 2.35 + wobble(w) * 1.35; // 2.35 to 3.7, in a 9-unit cell
 const col = (w: number) => w % WEEKS, row = (w: number) => Math.floor(w / WEEKS);
-const X = (c: number) => LEFT + c * S + Math.floor(c / 4) * G;
+const X = (c: number) => LEFT + c * S + Math.floor(c / QUARTER) * G + (c >= HALF ? BLOCK : 0);
 const Y = (r: number) => TOP + r * S + Math.floor(r / 5) * G;
 const W = X(WEEKS - 1) + S + 6, H = Y(years - 1) + S + 6;
 const fmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', timeZone: 'UTC' });
 const legend = [...new Set(moments.map((m) => m.kind))].map((k) => ({ kind: k, color: KIND_COLORS[k] }));
-const weekTicks = [1, ...Array.from({ length: 13 }, (_, i) => (i + 1) * 4)];
+const weekTicks = [1, QUARTER, HALF, HALF + 1, HALF + QUARTER, WEEKS];
 const yearTicks = [0, 1, ...Array.from({ length: Math.floor((years - 1) / 5) }, (_, i) => (i + 1) * 5)];
 ---
 
@@ -44,6 +46,7 @@ const yearTicks = [0, 1, ...Array.from({ length: Math.floor((years - 1) / 5) }, 
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`A grid of ${total} dots, one per week of a ${years}-year life, with the weeks lived so far filled in and ${moments.length} marked moments.`}>
       <g class="axis" aria-hidden="true">
         <text class="axis-name" x={X(0)} y={9}>weeks</text>
+        <text class="axis-name" x={X(HALF)} y={9}>weeks</text>
         {weekTicks.map((n) => <text x={X(n - 1) + C / 2} y={TOP - 6} text-anchor="middle">{n}</text>)}
         <text class="axis-name" transform={`translate(8 ${Y(0)}) rotate(-90)`} text-anchor="end">years</text>
         {yearTicks.map((n) => <text x={LEFT - 6} y={Y(n) + C / 2 + 3} text-anchor="end">{n}</text>)}
