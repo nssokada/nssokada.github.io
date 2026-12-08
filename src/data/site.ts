@@ -60,9 +60,11 @@ export const site = {
 // (project pages live under /projects/ but belong to research).
 export const nav = [
   { label: 'home', path: '/' },
-  { label: 'thoughts', path: '/thoughts/' },
   { label: 'updates', path: '/updates/' },
   { label: 'research', path: '/research/', also: ['/projects/'] },
   { label: 'publications', path: '/publications/' },
-  { label: 'tools', path: '/tools/' },
+  // Held back for the first round of review: thoughts (pages still built, just unlisted)
+  // and tools (page parked at src/pages/_tools.astro). To bring them back, add
+  // { label: 'thoughts', path: '/thoughts/' } after home and { label: 'tools', path: '/tools/' }
+  // here, and rename _tools.astro to tools.astro.
 ];
